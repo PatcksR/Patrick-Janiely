@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Lista de Presentes - Patrick & Janiely</title>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <!-- Aviso: O uso do CDN do Tailwind CSS não é recomendado para produção. Considere instalar localmente via PostCSS ou CLI: https://tailwindcss.com/docs/installation -->
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
@@ -50,11 +51,10 @@
       <button id="guestBtn" class="fuchsia-bg text-white py-4 px-8 rounded-md text-xl fuchsia-hover transition mb-4 transform hover:scale-105">Sou Convidado</button>
       <button id="adminBtn" class="bg-gray-700 text-white py-2 px-4 rounded-md text-sm fuchsia-hover transition opacity-80 hover:opacity-100">Sou Administrador</button>
       <div id="adminLogin" class="hidden mt-6 bg-white p-6 rounded-lg shadow-lg w-full max-w-md">
-        <input id="username" type="text" placeholder="Usuário" class="w-full p-2 mb-4 border rounded-md focus:outline-none focus:ring-2 fuchsia-focus">
-        <input id="password" type="password" placeholder="Senha" class="w-full p-2 mb-4 border rounded-md focus:outline-none focus:ring-2 fuchsia-focus">
-        <button id="loginBtn" class="w-full fuchsia-bg text-white py-2 px-4 rounded-md fuchsia-hover transition">Entrar</button>
+        <p class="text-gray-700 mb-4">Entre com a conta Google autorizada para administrar a lista.</p>
+        <div id="googleSignInButton" class="flex justify-center"></div>
+        <p id="googleLoginStatus" class="text-red-600 mt-2 hidden"></p>
         <button id="backToAuthBtn" class="w-full mt-4 bg-gray-300 text-gray-700 py-2 px-4 rounded-md hover:bg-gray-400 transition">Voltar</button>
-        <p id="loginError" class="text-red-600 mt-2 hidden">Usuário ou senha inválidos</p>
       </div>
     </div>
   </div>
@@ -68,7 +68,6 @@
     <main class="flex-grow container mx-auto p-4">
       <div class="mb-6">
         <button id="backToAuthFromMainBtn" class="fuchsia-bg text-white py-2 px-4 rounded-md fuchsia-hover transition">Voltar</button>
-        <button id="saveChangesBtn" class="fuchsia-bg text-white py-2 px-4 rounded-md fuchsia-hover transition ml-4 hidden">Salvar Alterações</button>
       </div>
 
       <div class="flex flex-col md:flex-row gap-6">
@@ -102,7 +101,7 @@
             </div>
             <div id="qrUploadSection" class="mt-4 hidden">
               <label class="block text-center mb-2">Adicionar QR Code Pix</label>
-              <input id="qrCodeInput" type="file" accept="image/*" class="w-full p-2 border rounded-md focus:outline-none focus:ring-2 fuchsia-focus">
+              <input id="qrCodeInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="w-full p-2 border rounded-md focus:outline-none focus:ring-2 fuchsia-focus">
             </div>
           </section>
 
@@ -126,7 +125,7 @@
                 <option value="Outros">Outros</option>
               </select>
               <input id="giftPaymentLink" type="url" placeholder="Link de pagamento (opcional)" class="w-full p-2 border rounded-md focus:outline-none focus:ring-2 fuchsia-focus">
-              <input id="giftImage" type="file" accept="image/*" class="w-full p-2 border rounded-md focus:outline-none focus:ring-2 fuchsia-focus">
+              <input id="giftImage" type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="w-full p-2 border rounded-md focus:outline-none focus:ring-2 fuchsia-focus">
               <button id="addGiftBtn" class="w-full fuchsia-bg text-white py-2 px-4 rounded-md fuchsia-hover transition">Adicionar Presente</button>
             </div>
           </section>
@@ -141,7 +140,7 @@
     </main>
 
     <footer class="fuchsia-bg text-white text-center py-4">
-      <p>© 2025 Patrick & Janiely. Todos os direitos reservados.</p>
+      <p>© 2026 Patrick & Janiely. Todos os direitos reservados.</p>
     </footer>
 
     <!-- Modal for Presentear -->
@@ -158,6 +157,7 @@
     <div id="customAlert" class="custom-alert">
       <div class="custom-alert-content">
         <p id="alertMessage"></p>
+        <a id="alertLink" class="custom-button fuchsia-bg text-white hidden" target="_top" rel="noopener">Continuar para pagamento</a>
         <button id="closeAlert" class="custom-button fuchsia-bg text-white">OK</button>
       </div>
     </div>
@@ -179,10 +179,76 @@
   </div>
 
   <script>
-    // Load data from localStorage or initialize defaults
-    let gifts = JSON.parse(localStorage.getItem('gifts')) || [];
-    let pixKey = localStorage.getItem('pixKey') || '115.075.914-38';
-    let qrCode = localStorage.getItem('qrCode') || '';
+    function escapeHtml(value) {
+      const element = document.createElement('div');
+      element.textContent = String(value ?? '');
+      return element.innerHTML;
+    }
+
+    function isSafePaymentLink(value) {
+      if (!value) return true;
+      try {
+        const url = new URL(value);
+        return url.protocol === 'http:' || url.protocol === 'https:';
+      } catch (error) {
+        return false;
+      }
+    }
+
+    function callServer(method, ...args) {
+      return new Promise((resolve, reject) => {
+        const requestBytes = new Uint8Array(16);
+        crypto.getRandomValues(requestBytes);
+        const requestId = Array.from(requestBytes, byte => byte.toString(16).padStart(2, '0')).join('');
+        const frameName = 'api-frame-' + requestId;
+        const frame = document.createElement('iframe');
+        frame.name = frameName;
+        frame.title = 'Resposta do servidor';
+        frame.hidden = true;
+
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = 'https://script.google.com/macros/s/AKfycbxaEAAyZKYicfInO88pYSoKbXGBuw3OxZ57zwmrrlFifKHxlhd1RmbVBKlGKCc-rN2pyQ/exec';
+        form.target = frameName;
+        form.hidden = true;
+
+        const payload = document.createElement('input');
+        payload.type = 'hidden';
+        payload.name = 'request';
+        payload.value = JSON.stringify({ id: requestId, method, args });
+        form.appendChild(payload);
+
+        const cleanup = () => {
+          window.removeEventListener('message', onMessage);
+          clearTimeout(timeoutId);
+          form.remove();
+          frame.remove();
+        };
+        const onMessage = event => {
+          if (!/^https:\/\/(?:script\.google\.com|[^/]+\.googleusercontent\.com)$/i.test(event.origin)) return;
+          const response = event.data;
+          if (!response || response.channel !== 'patrick-janiely-api' || response.id !== requestId) return;
+          cleanup();
+          if (response.success) resolve(response.result);
+          else reject(new Error(String(response.result || 'Falha ao comunicar com o servidor.')));
+        };
+        const timeoutId = setTimeout(() => {
+          cleanup();
+          reject(new Error('O servidor demorou para responder. Tente novamente.'));
+        }, 120000);
+
+        window.addEventListener('message', onMessage);
+        document.body.append(frame, form);
+        form.submit();
+      });
+    }
+
+    let gifts = [];
+    let pixKey = '115.075.914-38';
+    let qrCode = '';
+    let adminToken = '';
+    let authClientId = '';
+    let googleLoginInitialized = false;
     let isAdmin = false;
     let currentGiftId = null;
 
@@ -192,10 +258,8 @@
     const adminBtn = document.getElementById('adminBtn');
     const guestBtn = document.getElementById('guestBtn');
     const adminLogin = document.getElementById('adminLogin');
-    const usernameInput = document.getElementById('username');
-    const passwordInput = document.getElementById('password');
-    const loginBtn = document.getElementById('loginBtn');
-    const loginError = document.getElementById('loginError');
+    const googleSignInButton = document.getElementById('googleSignInButton');
+    const googleLoginStatus = document.getElementById('googleLoginStatus');
     const backToAuthBtn = document.getElementById('backToAuthBtn');
     const backToAuthFromMainBtn = document.getElementById('backToAuthFromMainBtn');
     const pixKeyDisplay = document.getElementById('pixKey');
@@ -203,7 +267,6 @@
     const qrCodeImg = document.getElementById('qrCode');
     const qrCodeInput = document.getElementById('qrCodeInput');
     const qrUploadSection = document.getElementById('qrUploadSection');
-    const pixSection = document.getElementById('pixSection');
     const addGiftSection = document.getElementById('addGiftSection');
     const giftNameInput = document.getElementById('giftName');
     const giftPriceInput = document.getElementById('giftPrice');
@@ -217,9 +280,9 @@
     const payerNameInput = document.getElementById('payerName');
     const confirmPresentBtn = document.getElementById('confirmPresentBtn');
     const cancelPresentBtn = document.getElementById('cancelPresentBtn');
-    const saveChangesBtn = document.getElementById('saveChangesBtn');
     const customAlert = document.getElementById('customAlert');
     const alertMessage = document.getElementById('alertMessage');
+    const alertLink = document.getElementById('alertLink');
     const closeAlert = document.getElementById('closeAlert');
     const customConfirm = document.getElementById('customConfirm');
     const confirmMessage = document.getElementById('confirmMessage');
@@ -230,16 +293,16 @@
     const promptOk = document.getElementById('promptOk');
     const promptCancel = document.getElementById('promptCancel');
 
-    // Initialize display
-    pixKeyDisplay.textContent = pixKey;
-    if (qrCode) {
-      qrCodeImg.src = qrCode;
-      qrCodeImg.classList.remove('hidden');
-    }
-
     // Custom Alert, Confirm, and Prompt Functions
-    function showAlert(message) {
+    function showAlert(message, link) {
       alertMessage.textContent = message;
+      if (link) {
+        alertLink.href = link;
+        alertLink.classList.remove('hidden');
+      } else {
+        alertLink.removeAttribute('href');
+        alertLink.classList.add('hidden');
+      }
       customAlert.style.display = 'block';
     }
 
@@ -272,24 +335,112 @@
 
     closeAlert.onclick = () => customAlert.style.display = 'none';
 
+    function renderGoogleSignIn() {
+      googleLoginStatus.classList.add('hidden');
+      googleSignInButton.innerHTML = '';
+      if (!authClientId) {
+        googleLoginStatus.textContent = 'A autenticação ainda não foi configurada pelo administrador.';
+        googleLoginStatus.classList.remove('hidden');
+        return;
+      }
+      if (!window.google || !window.google.accounts) {
+        googleLoginStatus.textContent = 'Não foi possível carregar o login Google. Verifique a conexão e recarregue a página.';
+        googleLoginStatus.classList.remove('hidden');
+        return;
+      }
+      if (!googleLoginInitialized) {
+        google.accounts.id.initialize({
+          client_id: authClientId,
+          callback: async response => {
+            try {
+              await callServer('verifyAdmin', response.credential);
+              adminToken = response.credential;
+              isAdmin = true;
+              authScreen.classList.add('hidden');
+              mainScreen.classList.remove('hidden');
+              setPixBtn.classList.remove('hidden');
+              qrUploadSection.classList.remove('hidden');
+              addGiftSection.classList.remove('hidden');
+              renderGiftList();
+            } catch (error) {
+              googleLoginStatus.textContent = error.message;
+              googleLoginStatus.classList.remove('hidden');
+            }
+          }
+        });
+        googleLoginInitialized = true;
+      }
+      google.accounts.id.renderButton(googleSignInButton, {
+        theme: 'outline',
+        size: 'large',
+        text: 'signin_with',
+        width: 260
+      });
+    }
+
+    function waitForGoogleIdentity(attempt) {
+      if (window.google && window.google.accounts) {
+        renderGoogleSignIn();
+      } else if (attempt < 20) {
+        setTimeout(() => waitForGoogleIdentity(attempt + 1), 250);
+      } else {
+        googleLoginStatus.textContent = 'Não foi possível carregar o login Google. Verifique a conexão e recarregue a página.';
+        googleLoginStatus.classList.remove('hidden');
+      }
+    }
+
+    async function refreshPublicData() {
+      try {
+        const data = await callServer('getPublicData');
+        gifts = data.gifts;
+        pixKey = data.pixKey;
+        qrCode = data.qrCode;
+        authClientId = data.authClientId;
+        pixKeyDisplay.textContent = pixKey;
+        qrCodeImg.src = qrCode;
+        qrCodeImg.classList.toggle('hidden', !qrCode);
+        renderGiftList();
+      } catch (error) {
+        showAlert('Não foi possível carregar a lista: ' + error.message);
+      }
+    }
+
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error('Não foi possível ler a imagem selecionada.'));
+        reader.readAsDataURL(file);
+      });
+    }
+
     // Event Listeners
-    adminBtn.addEventListener('click', () => adminLogin.classList.remove('hidden'));
-    guestBtn.addEventListener('click', () => {
+    adminBtn.addEventListener('click', async () => {
+      adminLogin.classList.remove('hidden');
+      googleLoginStatus.textContent = 'Carregando login Google...';
+      googleLoginStatus.classList.remove('hidden');
+      try {
+        const data = await callServer('getPublicData');
+        authClientId = data.authClientId;
+        waitForGoogleIdentity(0);
+      } catch (error) {
+        googleLoginStatus.textContent = error.message;
+      }
+    });
+    guestBtn.addEventListener('click', async () => {
       isAdmin = false;
       authScreen.classList.add('hidden');
       mainScreen.classList.remove('hidden');
       setPixBtn.classList.add('hidden');
       qrUploadSection.classList.add('hidden');
       addGiftSection.classList.add('hidden');
-      saveChangesBtn.classList.add('hidden');
+      await refreshPublicData();
       renderGiftList();
     });
 
     backToAuthBtn.addEventListener('click', () => {
       adminLogin.classList.add('hidden');
-      loginError.classList.add('hidden');
-      usernameInput.value = '';
-      passwordInput.value = '';
+      googleLoginStatus.classList.add('hidden');
     });
 
     backToAuthFromMainBtn.addEventListener('click', () => {
@@ -299,45 +450,27 @@
             mainScreen.classList.add('hidden');
             authScreen.classList.remove('hidden');
             adminLogin.classList.add('hidden');
-            loginError.classList.add('hidden');
-            usernameInput.value = '';
-            passwordInput.value = '';
+            adminToken = '';
+            isAdmin = false;
           }
         });
       } else {
         mainScreen.classList.add('hidden');
         authScreen.classList.remove('hidden');
         adminLogin.classList.add('hidden');
-        loginError.classList.add('hidden');
-        usernameInput.value = '';
-        passwordInput.value = '';
-      }
-    });
-
-    loginBtn.addEventListener('click', () => {
-      const username = usernameInput.value.trim();
-      const password = passwordInput.value.trim();
-      if (username === 'Admin' && password === 'Admin27') {
-        isAdmin = true;
-        authScreen.classList.add('hidden');
-        mainScreen.classList.remove('hidden');
-        setPixBtn.classList.remove('hidden');
-        qrUploadSection.classList.remove('hidden');
-        addGiftSection.classList.remove('hidden');
-        saveChangesBtn.classList.remove('hidden');
-        renderGiftList();
-      } else {
-        loginError.classList.remove('hidden');
+        adminToken = '';
+        isAdmin = false;
       }
     });
 
     setPixBtn.addEventListener('click', () => {
-      showPrompt('Digite a nova chave Pix:', (newPixKey) => {
-        if (newPixKey) {
-          pixKey = newPixKey;
+      showPrompt('Digite a nova chave Pix:', async newPixKey => {
+        if (!newPixKey) return;
+        try {
+          pixKey = await callServer('setPixKey', adminToken, newPixKey);
           pixKeyDisplay.textContent = pixKey;
-          localStorage.setItem('pixKey', pixKey); // Save immediately
-          console.log('Pix Key saved to localStorage:', pixKey);
+        } catch (error) {
+          showAlert(error.message);
         }
       });
     });
@@ -345,15 +478,19 @@
     qrCodeInput.addEventListener('change', (e) => {
       const file = e.target.files[0];
       if (file) {
-        const reader = new FileReader();
-        reader.onload = (event) => {
-          qrCode = event.target.result;
-          qrCodeImg.src = qrCode;
-          qrCodeImg.classList.remove('hidden');
-          localStorage.setItem('qrCode', qrCode); // Save immediately
-          console.log('QR Code saved to localStorage:', qrCode);
-        };
-        reader.readAsDataURL(file);
+        if (file.size > 2 * 1024 * 1024) {
+          showAlert('Escolha uma imagem de QR Code menor que 2 MB.');
+          qrCodeInput.value = '';
+          return;
+        }
+        readFileAsDataUrl(file).then(dataUrl => callServer('saveQrCode', adminToken, dataUrl, file.name))
+          .then(imageUrl => {
+            qrCode = imageUrl;
+            qrCodeImg.src = qrCode;
+            qrCodeImg.classList.remove('hidden');
+            qrCodeInput.value = '';
+          })
+          .catch(error => showAlert(error.message));
       }
     });
 
@@ -363,28 +500,22 @@
       const category = giftCategoryInput.value;
       const paymentLink = giftPaymentLinkInput.value.trim();
       const file = giftImageInput.files[0];
-      if (name && price > 0) {
-        const gift = { id: Date.now(), name, price, category, paymentLink, paid: false, paidBy: '', image: '' };
-        if (file) {
-          const reader = new FileReader();
-          reader.onload = (event) => {
-            gift.image = event.target.result;
+      if (name && price > 0 && category && isSafePaymentLink(paymentLink)) {
+        if (file && file.size > 2 * 1024 * 1024) {
+          showAlert('Escolha uma imagem menor que 2 MB.');
+          return;
+        }
+        const imagePromise = file ? readFileAsDataUrl(file) : Promise.resolve('');
+        imagePromise
+          .then(dataUrl => callServer('addGift', adminToken, { name, price, category, paymentLink }, dataUrl, file ? file.name : ''))
+          .then(gift => {
             gifts.push(gift);
-            localStorage.setItem('gifts', JSON.stringify(gifts)); // Save immediately
-            console.log('Gift added and saved to localStorage:', gifts);
             resetForm();
             renderGiftList();
-          };
-          reader.readAsDataURL(file);
-        } else {
-          gifts.push(gift);
-          localStorage.setItem('gifts', JSON.stringify(gifts)); // Save immediately
-          console.log('Gift added and saved to localStorage:', gifts);
-          resetForm();
-          renderGiftList();
-        }
+          })
+          .catch(error => showAlert(error.message));
       } else {
-        showAlert('Por favor, insira um nome válido e um valor maior que zero.');
+        showAlert('Por favor, insira um nome, uma categoria, um valor válido e um link HTTP/HTTPS.');
       }
     });
 
@@ -398,6 +529,11 @@
 
     function renderGiftList() {
       giftList.innerHTML = '';
+      categoryFilter.querySelectorAll('input[type="checkbox"]:not([value="all"])').forEach(cb => {
+        const count = gifts.filter(gift => gift.category === cb.value).length;
+        const label = cb.closest('label');
+        if (label) label.lastChild.textContent = ` ${cb.value} (${count})`;
+      });
       const activeCategories = Array.from(categoryFilter.querySelectorAll('input[type="checkbox"]:checked')).map(cb => cb.value);
       const filteredGifts = activeCategories.includes('all') || activeCategories.length === 0 ? gifts : gifts.filter(g => activeCategories.includes(g.category));
 
@@ -408,17 +544,17 @@
           if (categoryGifts.length > 0) {
             const categoryDiv = document.createElement('div');
             categoryDiv.className = 'mb-6';
-            categoryDiv.innerHTML = `<h4 class="text-lg font-semibold mb-2">${category}</h4>`;
+            categoryDiv.innerHTML = `<h4 class="text-lg font-semibold mb-2">${escapeHtml(category)}</h4>`;
             const grid = document.createElement('div');
             grid.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4';
             categoryGifts.forEach(gift => {
               const div = document.createElement('div');
               div.className = 'grid-item bg-white rounded-lg shadow-md p-4 text-center relative';
               div.innerHTML = `
-                ${gift.image ? `<img src="${gift.image}" class="w-full h-32 object-cover rounded-md mb-2" alt="${gift.name}">` : ''}
-                <div class="font-medium mb-1">${gift.name}</div>
+                ${gift.image ? `<img src="${escapeHtml(gift.image)}" class="w-full h-32 object-cover rounded-md mb-2" alt="${escapeHtml(gift.name)}">` : ''}
+                <div class="font-medium mb-1">${escapeHtml(gift.name)}</div>
                 <div class="text-lg font-semibold mb-2">R$${gift.price.toFixed(2)}</div>
-                ${gift.paid ? `<p class="text-green-600">Pago por: ${gift.paidBy.charAt(0)}. ${gift.paidBy.split(' ')[1] || ''}</p>` : ''}
+                ${gift.paid ? `<p class="text-green-600">Reservado por: ${escapeHtml(gift.paidBy.split(' ')[0])}</p>` : ''}
                 <div class="flex justify-center gap-2 mt-2">
                   <button class="presentBtn fuchsia-bg text-white py-1 px-2 rounded-md fuchsia-hover transition ${gift.paid ? 'opacity-50 cursor-not-allowed' : ''}" ${gift.paid ? 'disabled' : ''} data-id="${gift.id}">
                     ${gift.paid ? 'Presente Reservado' : 'Presentear'}
@@ -437,10 +573,10 @@
           div.className = 'grid-item bg-white rounded-lg shadow-md p-4 text-center relative';
           div.innerHTML = `
             <button class="deleteBtn absolute top-2 left-2 w-6 h-6 bg-red-600 text-white rounded-full flex items-center justify-center hover:bg-red-700 transition" data-id="${gift.id}">X</button>
-            ${gift.image ? `<img src="${gift.image}" class="w-full h-32 object-cover rounded-md mb-2" alt="${gift.name}">` : ''}
-            <div contenteditable="false" class="font-medium mb-1" data-field="name">${gift.name}</div>
+            ${gift.image ? `<img src="${escapeHtml(gift.image)}" class="w-full h-32 object-cover rounded-md mb-2" alt="${escapeHtml(gift.name)}">` : ''}
+            <div contenteditable="false" class="font-medium mb-1" data-field="name">${escapeHtml(gift.name)}</div>
             <select class="w-full p-1 border rounded-md mb-1 hidden" data-field="category">
-              <option value="${gift.category || ''}" selected>${gift.category || 'Selecione uma categoria'}</option>
+              <option value="${escapeHtml(gift.category || '')}" selected>${escapeHtml(gift.category || 'Selecione uma categoria')}</option>
               <option value="Cama, mesa e banho">Cama, mesa e banho</option>
               <option value="Contribuição">Contribuição</option>
               <option value="Cozinha">Cozinha</option>
@@ -453,9 +589,9 @@
               <option value="Outros">Outros</option>
             </select>
             <div contenteditable="false" class="text-lg font-semibold mb-2" data-field="price">R$${gift.price.toFixed(2)}</div>
-            <input type="url" class="w-full p-1 border rounded-md mb-1 hidden" data-field="paymentLink" value="${gift.paymentLink || ''}" placeholder="Link de pagamento">
-            <input type="file" accept="image/*" class="editPhotoInput hidden" data-id="${gift.id}">
-            ${gift.paid ? `<p class="text-green-600">Pago por: ${gift.paidBy}</p>` : ''}
+            <input type="url" class="w-full p-1 border rounded-md mb-1 hidden" data-field="paymentLink" value="${escapeHtml(gift.paymentLink || '')}" placeholder="Link de pagamento">
+            <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="editPhotoInput hidden" data-id="${gift.id}">
+            ${gift.paid ? `<p class="text-green-600">Pago por: ${escapeHtml(gift.paidBy)}</p>` : ''}
             <div class="flex justify-center gap-2 mt-2">
               <button class="editBtn fuchsia-bg text-white py-1 px-2 rounded-md fuchsia-hover transition">Editar</button>
               <button class="saveBtn hidden fuchsia-bg text-white py-1 px-2 rounded-md fuchsia-hover transition">Salvar</button>
@@ -466,6 +602,9 @@
         });
       }
 
+    }
+
+    function setupEventListeners() {
       // Event delegation for dynamic elements
       giftList.addEventListener('click', (e) => {
         const editBtn = e.target.closest('.editBtn');
@@ -486,41 +625,39 @@
 
         if (saveBtn) {
           const div = saveBtn.closest('.grid-item');
-          const id = parseInt(div.querySelector('.editPhotoInput').dataset.id);
+          const id = div.querySelector('.editPhotoInput').dataset.id;
           const name = div.querySelector('[data-field="name"]').textContent.trim();
           const category = div.querySelector('[data-field="category"]').value;
           const price = parseFloat(div.querySelector('[data-field="price"]').textContent.replace('R$', '').replace(',', '.').trim());
           const paymentLink = div.querySelector('[data-field="paymentLink"]').value.trim();
-          if (name && !isNaN(price) && price > 0) {
-            gifts = gifts.map(gift => gift.id === id ? { ...gift, name, category, price, paymentLink } : gift);
-            localStorage.setItem('gifts', JSON.stringify(gifts)); // Save immediately
-            console.log('Gift edited and saved to localStorage:', gifts);
-            div.querySelector('[data-field="name"]').contentEditable = false;
-            div.querySelector('[data-field="category"]').classList.add('hidden');
-            div.querySelector('[data-field="price"]').contentEditable = false;
-            div.querySelector('[data-field="paymentLink"]').classList.add('hidden');
-            saveBtn.classList.add('hidden');
-            div.querySelector('.editBtn').classList.remove('hidden');
-            renderGiftList();
+          if (name && !isNaN(price) && price > 0 && isSafePaymentLink(paymentLink)) {
+            callServer('updateGift', adminToken, id, { name, category, price, paymentLink }, '', '')
+              .then(updatedGift => {
+                gifts = gifts.map(gift => gift.id === id ? updatedGift : gift);
+                renderGiftList();
+              })
+              .catch(error => showAlert(error.message));
           } else {
-            showAlert('Por favor, insira um nome válido e um valor maior que zero.');
+            showAlert('Por favor, insira um nome válido, um valor maior que zero e um link HTTP/HTTPS.');
           }
         }
 
         if (deleteBtn) {
-          const giftId = parseInt(deleteBtn.dataset.id);
+          const giftId = deleteBtn.dataset.id;
           showConfirm('Tem certeza que deseja excluir este presente?', (confirmed) => {
             if (confirmed) {
-              gifts = gifts.filter(gift => gift.id !== giftId);
-              localStorage.setItem('gifts', JSON.stringify(gifts)); // Save immediately
-              console.log('Gift deleted and saved to localStorage:', gifts);
-              renderGiftList();
+              callServer('deleteGift', adminToken, giftId)
+                .then(() => {
+                  gifts = gifts.filter(gift => gift.id !== giftId);
+                  renderGiftList();
+                })
+                .catch(error => showAlert(error.message));
             }
           });
         }
 
         if (presentBtn && !presentBtn.disabled) {
-          currentGiftId = parseInt(presentBtn.dataset.id);
+          currentGiftId = presentBtn.dataset.id;
           presentModal.style.display = 'block';
         }
 
@@ -534,17 +671,22 @@
       giftList.addEventListener('change', (e) => {
         const input = e.target.closest('.editPhotoInput');
         if (input) {
-          const giftId = parseInt(input.dataset.id);
+          const giftId = input.dataset.id;
           const file = input.files[0];
           if (file) {
-            const reader = new FileReader();
-            reader.onload = (event) => {
-              gifts = gifts.map(gift => gift.id === giftId ? { ...gift, image: event.target.result } : gift);
-              localStorage.setItem('gifts', JSON.stringify(gifts)); // Save immediately
-              console.log('Gift photo updated and saved to localStorage:', gifts);
-              renderGiftList();
-            };
-            reader.readAsDataURL(file);
+            if (file.size > 2 * 1024 * 1024) {
+              showAlert('Escolha uma imagem menor que 2 MB.');
+              input.value = '';
+              return;
+            }
+            const gift = gifts.find(item => item.id === giftId);
+            readFileAsDataUrl(file)
+              .then(dataUrl => callServer('updateGift', adminToken, giftId, gift, dataUrl, file.name))
+              .then(updatedGift => {
+                gifts = gifts.map(item => item.id === giftId ? updatedGift : item);
+                renderGiftList();
+              })
+              .catch(error => showAlert(error.message));
           }
         }
       });
@@ -552,20 +694,23 @@
       confirmPresentBtn.addEventListener('click', () => {
         const payerName = payerNameInput.value.trim();
         if (payerName && currentGiftId) {
-          const gift = gifts.find(g => g.id === currentGiftId);
-          if (gift) {
-            gifts = gifts.map(g => g.id === currentGiftId ? { ...g, paid: true, paidBy: payerName } : g);
-            localStorage.setItem('gifts', JSON.stringify(gifts)); // Save immediately
-            console.log('Gift confirmed and saved to localStorage:', gifts);
-            if (gift.paymentLink) {
-              window.location.href = gift.paymentLink;
-            } else {
-              showAlert('Nenhum link de pagamento configurado para este presente.');
-            }
-            presentModal.style.display = 'none';
-            payerNameInput.value = '';
-            renderGiftList();
-          }
+          callServer('reserveGift', currentGiftId, payerName)
+            .then(result => {
+              gifts = gifts.map(gift => gift.id === currentGiftId ? { ...gift, paid: true, paidBy: payerName } : gift);
+              presentModal.style.display = 'none';
+              payerNameInput.value = '';
+              currentGiftId = null;
+              renderGiftList();
+              if (result.paymentLink && isSafePaymentLink(result.paymentLink)) {
+                showAlert('Presente reservado. Clique no link abaixo para concluir o pagamento.', result.paymentLink);
+              } else {
+                showAlert('Presente reservado. Nenhum link de pagamento foi configurado.');
+              }
+            })
+            .catch(error => {
+              showAlert(error.message);
+              refreshPublicData();
+            });
         } else {
           showAlert('Por favor, insira seu nome.');
         }
@@ -577,22 +722,21 @@
         currentGiftId = null;
       });
 
-      // Save Changes Button (optional sync)
-      saveChangesBtn.addEventListener('click', () => {
-        localStorage.setItem('gifts', JSON.stringify(gifts));
-        localStorage.setItem('pixKey', pixKey);
-        localStorage.setItem('qrCode', qrCode);
-        showAlert('Alterações salvas com sucesso!');
-      });
-
-      // Update category filter counts
       categoryFilter.querySelectorAll('input[type="checkbox"]').forEach(cb => {
-        cb.addEventListener('change', () => renderGiftList());
+        cb.addEventListener('change', () => {
+          if (cb.value === 'all' && cb.checked) {
+            categoryFilter.querySelectorAll('input[type="checkbox"]:not([value="all"])').forEach(other => other.checked = false);
+          } else if (cb.checked) {
+            categoryFilter.querySelector('input[value="all"]').checked = false;
+          }
+          renderGiftList();
+        });
       });
     }
 
     // Initial render
-    renderGiftList();
+    setupEventListeners();
+    refreshPublicData();
   </script>
 </body>
 </html>
