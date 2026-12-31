@@ -17,7 +17,7 @@
     .modal-content { background: white; padding: 20px; border-radius: 8px; width: 90%; max-width: 400px; margin: 10% auto; }
     .welcome-bg {
       background: url('https://images.unsplash.com/photo-1597503694257-43e5e9e6af0d?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80') no-repeat center center/cover;
-      height: 100vh;
+      min-height: 100vh;
       background-size: cover;
       position: relative;
     }
@@ -33,6 +33,8 @@
       justify-content: center;
       align-items: center;
       color: white;
+      padding: 2rem 1rem;
+      box-sizing: border-box;
     }
     .custom-alert, .custom-confirm, .custom-prompt {
       display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); z-index: 1001;
@@ -48,6 +50,16 @@
     <div class="welcome-overlay">
       <h1 class="text-4xl md:text-6xl font-bold mb-6 text-white text-center drop-shadow-lg">Patrick & Janiely</h1>
       <h2 class="text-2xl md:text-3xl mb-10 text-white text-center drop-shadow-lg">Lista de Presentes do Casamento</h2>
+      <section class="mb-8 text-center" aria-label="Contagem regressiva para o casamento">
+        <h3 class="text-xl md:text-2xl font-semibold mb-3 drop-shadow-lg">Contagem regressiva</h3>
+        <div id="countdownClock" class="flex justify-center gap-2 md:gap-4 hidden" aria-live="off">
+          <div class="bg-black bg-opacity-40 rounded-lg px-3 py-2 min-w-16"><span id="countdownDays" class="block text-3xl md:text-4xl font-bold">00</span><span class="text-sm">dias</span></div>
+          <div class="bg-black bg-opacity-40 rounded-lg px-3 py-2 min-w-16"><span id="countdownHours" class="block text-3xl md:text-4xl font-bold">00</span><span class="text-sm">horas</span></div>
+          <div class="bg-black bg-opacity-40 rounded-lg px-3 py-2 min-w-16"><span id="countdownMinutes" class="block text-3xl md:text-4xl font-bold">00</span><span class="text-sm">minutos</span></div>
+          <div class="bg-black bg-opacity-40 rounded-lg px-3 py-2 min-w-16"><span id="countdownSeconds" class="block text-3xl md:text-4xl font-bold">00</span><span class="text-sm">segundos</span></div>
+        </div>
+        <p id="countdownStatus" class="drop-shadow-lg">Carregando contagem regressiva...</p>
+      </section>
       <button id="guestBtn" class="fuchsia-bg text-white py-4 px-8 rounded-md text-xl fuchsia-hover transition mb-4 transform hover:scale-105">Sou Convidado</button>
       <button id="adminBtn" class="bg-gray-700 text-white py-2 px-4 rounded-md text-sm fuchsia-hover transition opacity-80 hover:opacity-100">Sou Administrador</button>
       <div id="adminLogin" class="hidden mt-6 bg-white p-6 rounded-lg shadow-lg w-full max-w-md">
@@ -91,6 +103,16 @@
 
         <!-- Main Content -->
         <div class="w-full md:w-3/4">
+          <section id="countdownAdminSection" class="bg-white rounded-lg shadow-md p-6 mb-6 hidden">
+            <h3 class="text-xl font-semibold mb-2">Contagem regressiva da tela inicial</h3>
+            <p class="text-gray-600 mb-4">Defina a data e o horário do casamento. A contagem será exibida para todos na primeira tela.</p>
+            <div class="flex flex-col sm:flex-row gap-3">
+              <input id="countdownTargetInput" type="datetime-local" step="60" class="flex-grow p-2 border rounded-md focus:outline-none focus:ring-2 fuchsia-focus" aria-label="Data e horário do casamento">
+              <button id="saveCountdownBtn" class="fuchsia-bg text-white py-2 px-4 rounded-md fuchsia-hover transition">Salvar data</button>
+              <button id="clearCountdownBtn" class="bg-gray-300 text-gray-700 py-2 px-4 rounded-md hover:bg-gray-400 transition">Remover</button>
+            </div>
+          </section>
+
           <!-- Pix and QR Code Section -->
           <section id="pixSection" class="bg-white rounded-lg shadow-md p-6 mb-6">
             <h3 class="text-xl font-semibold mb-4 text-center">Chave Pix para Pagamento</h3>
@@ -246,6 +268,8 @@
     let gifts = [];
     let pixKey = '115.075.914-38';
     let qrCode = '';
+    let countdownTarget = '';
+    let countdownInterval = null;
     let adminToken = '';
     let authClientId = '';
     let googleLoginInitialized = false;
@@ -263,6 +287,16 @@
     const backToAuthBtn = document.getElementById('backToAuthBtn');
     const backToAuthFromMainBtn = document.getElementById('backToAuthFromMainBtn');
     const pixKeyDisplay = document.getElementById('pixKey');
+    const countdownClock = document.getElementById('countdownClock');
+    const countdownStatus = document.getElementById('countdownStatus');
+    const countdownDays = document.getElementById('countdownDays');
+    const countdownHours = document.getElementById('countdownHours');
+    const countdownMinutes = document.getElementById('countdownMinutes');
+    const countdownSeconds = document.getElementById('countdownSeconds');
+    const countdownAdminSection = document.getElementById('countdownAdminSection');
+    const countdownTargetInput = document.getElementById('countdownTargetInput');
+    const saveCountdownBtn = document.getElementById('saveCountdownBtn');
+    const clearCountdownBtn = document.getElementById('clearCountdownBtn');
     const setPixBtn = document.getElementById('setPixBtn');
     const qrCodeImg = document.getElementById('qrCode');
     const qrCodeInput = document.getElementById('qrCodeInput');
@@ -359,6 +393,7 @@
               authScreen.classList.add('hidden');
               mainScreen.classList.remove('hidden');
               setPixBtn.classList.remove('hidden');
+              countdownAdminSection.classList.remove('hidden');
               qrUploadSection.classList.remove('hidden');
               addGiftSection.classList.remove('hidden');
               renderGiftList();
@@ -395,14 +430,54 @@
         gifts = data.gifts;
         pixKey = data.pixKey;
         qrCode = data.qrCode;
+        countdownTarget = data.countdownTarget || '';
         authClientId = data.authClientId;
         pixKeyDisplay.textContent = pixKey;
         qrCodeImg.src = qrCode;
         qrCodeImg.classList.toggle('hidden', !qrCode);
+        countdownTargetInput.value = countdownTarget ? toLocalDateTimeInput(countdownTarget) : '';
+        renderCountdown();
         renderGiftList();
       } catch (error) {
         showAlert('Não foi possível carregar a lista: ' + error.message);
       }
+    }
+
+    function toLocalDateTimeInput(isoDate) {
+      const date = new Date(isoDate);
+      if (!Number.isFinite(date.getTime())) return '';
+      const localDate = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+      return localDate.toISOString().slice(0, 16);
+    }
+
+    function renderCountdown() {
+      if (countdownInterval) clearInterval(countdownInterval);
+      countdownClock.classList.toggle('hidden', !countdownTarget);
+      if (!countdownTarget) {
+        countdownStatus.textContent = 'A data do casamento ainda não foi configurada.';
+        return;
+      }
+
+      const targetTime = new Date(countdownTarget).getTime();
+      if (!Number.isFinite(targetTime)) {
+        countdownTarget = '';
+        countdownClock.classList.add('hidden');
+        countdownStatus.textContent = 'A data da contagem regressiva está inválida.';
+        return;
+      }
+
+      const update = () => {
+        const remaining = Math.max(0, targetTime - Date.now());
+        const totalSeconds = Math.floor(remaining / 1000);
+        countdownDays.textContent = String(Math.floor(totalSeconds / 86400)).padStart(2, '0');
+        countdownHours.textContent = String(Math.floor((totalSeconds % 86400) / 3600)).padStart(2, '0');
+        countdownMinutes.textContent = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, '0');
+        countdownSeconds.textContent = String(totalSeconds % 60).padStart(2, '0');
+        countdownStatus.textContent = remaining === 0 ? 'Chegou o grande dia!' : '';
+      };
+
+      update();
+      countdownInterval = setInterval(update, 1000);
     }
 
     function readFileAsDataUrl(file) {
@@ -422,6 +497,9 @@
       try {
         const data = await callServer('getPublicData');
         authClientId = data.authClientId;
+        countdownTarget = data.countdownTarget || '';
+        countdownTargetInput.value = countdownTarget ? toLocalDateTimeInput(countdownTarget) : '';
+        renderCountdown();
         waitForGoogleIdentity(0);
       } catch (error) {
         googleLoginStatus.textContent = error.message;
@@ -432,6 +510,7 @@
       authScreen.classList.add('hidden');
       mainScreen.classList.remove('hidden');
       setPixBtn.classList.add('hidden');
+      countdownAdminSection.classList.add('hidden');
       qrUploadSection.classList.add('hidden');
       addGiftSection.classList.add('hidden');
       await refreshPublicData();
@@ -473,6 +552,32 @@
           showAlert(error.message);
         }
       });
+    });
+
+    saveCountdownBtn.addEventListener('click', async () => {
+      const selectedDate = new Date(countdownTargetInput.value);
+      if (!countdownTargetInput.value || !Number.isFinite(selectedDate.getTime())) {
+        showAlert('Selecione uma data e um horário válidos.');
+        return;
+      }
+      try {
+        countdownTarget = await callServer('setCountdownTarget', adminToken, selectedDate.toISOString());
+        renderCountdown();
+        showAlert('Data da contagem regressiva salva.');
+      } catch (error) {
+        showAlert(error.message);
+      }
+    });
+
+    clearCountdownBtn.addEventListener('click', async () => {
+      try {
+        countdownTarget = await callServer('setCountdownTarget', adminToken, '');
+        countdownTargetInput.value = '';
+        renderCountdown();
+        showAlert('Contagem regressiva removida.');
+      } catch (error) {
+        showAlert(error.message);
+      }
     });
 
     qrCodeInput.addEventListener('change', (e) => {
