@@ -341,10 +341,11 @@
         <button id="backToAuthFromMainBtn" class="fuchsia-bg text-white py-2 px-4 rounded-md fuchsia-hover transition">Voltar</button>
       </div>
 
-      <div id="adminSummary" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+      <div id="adminSummary" class="hidden grid grid-cols-1 sm:grid-cols-4 gap-4 mb-6">
         <div><p class="admin-summary-label">Presentes cadastrados</p><p id="adminGiftTotal" class="admin-summary-value">0</p></div>
         <div><p class="admin-summary-label">Disponíveis</p><p id="adminGiftAvailable" class="admin-summary-value">0</p></div>
-        <div><p class="admin-summary-label">Reservados</p><p id="adminGiftReserved" class="admin-summary-value">0</p></div>
+        <div><p class="admin-summary-label">Aguardando pagamento</p><p id="adminGiftPending" class="admin-summary-value">0</p></div>
+        <div><p class="admin-summary-label">Pagamento confirmado</p><p id="adminGiftConfirmed" class="admin-summary-value">0</p></div>
       </div>
 
       <div class="flex flex-col md:flex-row gap-6">
@@ -422,7 +423,8 @@
                 <option value="Móveis">Móveis</option>
                 <option value="Outros">Outros</option>
               </select>
-              <input id="giftPaymentLink" type="url" placeholder="Link de pagamento (opcional)" class="w-full p-2 border rounded-md focus:outline-none focus:ring-2 fuchsia-focus">
+              <input id="giftPaymentLink" type="url" placeholder="Link de pagamento do Mercado Pago (opcional)" class="w-full p-2 border rounded-md focus:outline-none focus:ring-2 fuchsia-focus">
+              <p class="text-sm text-gray-600">Cole o link de pagamento do Mercado Pago deste presente. Depois, confira o pagamento no Mercado Pago e confirme-o manualmente neste painel.</p>
               <input id="giftImage" type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="w-full p-2 border rounded-md focus:outline-none focus:ring-2 fuchsia-focus">
               <button id="addGiftBtn" class="w-full fuchsia-bg text-white py-2 px-4 rounded-md fuchsia-hover transition">Adicionar Presente</button>
             </div>
@@ -444,9 +446,10 @@
     <!-- Modal for Presentear -->
     <div id="presentModal" class="modal">
       <div class="modal-content">
-        <h3 class="text-lg font-semibold mb-4">Confirmar Presente</h3>
-        <input id="payerName" type="text" placeholder="Digite seu nome" class="w-full p-2 mb-4 border rounded-md focus:outline-none focus:ring-2 fuchsia-focus">
-        <button id="confirmPresentBtn" class="fuchsia-bg text-white py-2 px-4 rounded-md fuchsia-hover transition">Confirmar</button>
+        <h3 class="text-lg font-semibold mb-4">Reservar presente</h3>
+        <p class="text-sm text-gray-600 mb-3">O presente ficará reservado enquanto o pagamento aguarda conferência.</p>
+        <input id="payerName" type="text" placeholder="Seu nome para a reserva" class="w-full p-2 mb-4 border rounded-md focus:outline-none focus:ring-2 fuchsia-focus">
+        <button id="confirmPresentBtn" class="fuchsia-bg text-white py-2 px-4 rounded-md fuchsia-hover transition">Reservar presente</button>
         <button id="cancelPresentBtn" class="mt-2 bg-gray-300 text-gray-700 py-2 px-4 rounded-md hover:bg-gray-400 transition">Cancelar</button>
       </div>
     </div>
@@ -568,7 +571,8 @@
     const adminSummary = document.getElementById('adminSummary');
     const adminGiftTotal = document.getElementById('adminGiftTotal');
     const adminGiftAvailable = document.getElementById('adminGiftAvailable');
-    const adminGiftReserved = document.getElementById('adminGiftReserved');
+    const adminGiftPending = document.getElementById('adminGiftPending');
+    const adminGiftConfirmed = document.getElementById('adminGiftConfirmed');
     const adminBtn = document.getElementById('adminBtn');
     const guestBtn = document.getElementById('guestBtn');
     const adminLogin = document.getElementById('adminLogin');
@@ -774,10 +778,19 @@
       }
     }
 
+    function normalizeGift(gift) {
+      return {
+        ...gift,
+        reserved: typeof gift.reserved === 'boolean' ? gift.reserved : gift.paid === true,
+        reservedBy: String(gift.reservedBy || gift.paidBy || ''),
+        paymentConfirmed: gift.paymentConfirmed === true
+      };
+    }
+
     async function refreshPublicData() {
       try {
         const data = await callServer('getPublicData');
-        gifts = data.gifts;
+        gifts = data.gifts.map(normalizeGift);
         pixKey = data.pixKey;
         qrCode = data.qrCode;
         countdownTarget = data.countdownTarget || '';
@@ -1195,7 +1208,7 @@
         imagePromise
           .then(dataUrl => callServer('addGift', adminToken, { name, price, category, paymentLink }, dataUrl, file ? file.name : ''))
           .then(gift => {
-            gifts.push(gift);
+            gifts.push(normalizeGift(gift));
             resetForm();
             renderGiftList();
           })
@@ -1215,10 +1228,13 @@
 
     function renderGiftList() {
       giftList.innerHTML = '';
-      const reservedGifts = gifts.filter(gift => gift.paid).length;
+      const reservedGifts = gifts.filter(gift => gift.reserved).length;
+      const pendingPayments = gifts.filter(gift => gift.reserved && !gift.paymentConfirmed).length;
+      const confirmedPayments = gifts.filter(gift => gift.reserved && gift.paymentConfirmed).length;
       adminGiftTotal.textContent = String(gifts.length);
       adminGiftAvailable.textContent = String(gifts.length - reservedGifts);
-      adminGiftReserved.textContent = String(reservedGifts);
+      adminGiftPending.textContent = String(pendingPayments);
+      adminGiftConfirmed.textContent = String(confirmedPayments);
       categoryFilter.querySelectorAll('input[type="checkbox"]:not([value="all"])').forEach(cb => {
         const count = gifts.filter(gift => gift.category === cb.value).length;
         const label = cb.closest('label');
@@ -1244,10 +1260,10 @@
                 ${gift.image ? `<img src="${escapeHtml(gift.image)}" class="w-full h-32 object-cover rounded-md mb-2" alt="${escapeHtml(gift.name)}">` : ''}
                 <div class="font-medium mb-1">${escapeHtml(gift.name)}</div>
                 <div class="text-lg font-semibold mb-2">R$${gift.price.toFixed(2)}</div>
-                ${gift.paid ? `<p class="text-green-600">Reservado por: ${escapeHtml(gift.paidBy.split(' ')[0])}</p>` : ''}
+                ${gift.reserved ? `<p class="text-gray-600">Reservado por: ${escapeHtml(gift.reservedBy.split(' ')[0])}</p><p class="${gift.paymentConfirmed ? 'text-green-600' : 'text-amber-700'}">${gift.paymentConfirmed ? 'Pagamento confirmado' : 'Aguardando confirmação do pagamento'}</p>` : ''}
                 <div class="flex justify-center gap-2 mt-2">
-                  <button class="presentBtn fuchsia-bg text-white py-1 px-2 rounded-md fuchsia-hover transition ${gift.paid ? 'opacity-50 cursor-not-allowed' : ''}" ${gift.paid ? 'disabled' : ''} data-id="${gift.id}">
-                    ${gift.paid ? 'Presente Reservado' : 'Presentear'}
+                  <button class="presentBtn fuchsia-bg text-white py-1 px-2 rounded-md fuchsia-hover transition ${gift.reserved ? 'opacity-50 cursor-not-allowed' : ''}" ${gift.reserved ? 'disabled' : ''} data-id="${gift.id}">
+                    ${gift.reserved ? 'Presente Reservado' : 'Presentear'}
                   </button>
                 </div>
               `;
@@ -1279,10 +1295,12 @@
               <option value="Outros">Outros</option>
             </select>
             <div contenteditable="false" class="text-lg font-semibold mb-2" data-field="price">R$${gift.price.toFixed(2)}</div>
-            <input type="url" class="w-full p-1 border rounded-md mb-1 hidden" data-field="paymentLink" value="${escapeHtml(gift.paymentLink || '')}" placeholder="Link de pagamento">
+            <input type="url" class="w-full p-1 border rounded-md mb-1 hidden" data-field="paymentLink" value="${escapeHtml(gift.paymentLink || '')}" placeholder="Link do Mercado Pago">
             <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="editPhotoInput hidden" data-id="${gift.id}">
-            ${gift.paid ? `<p class="text-green-600">Pago por: ${escapeHtml(gift.paidBy)}</p>` : ''}
-            <div class="admin-gift-actions flex justify-center gap-2 mt-3">
+            ${gift.reserved ? `<p class="text-gray-700">Reservado por: ${escapeHtml(gift.reservedBy)}</p><p class="${gift.paymentConfirmed ? 'text-green-600' : 'text-amber-700'}">${gift.paymentConfirmed ? 'Pagamento confirmado' : 'Aguardando confirmação do pagamento'}</p>` : ''}
+            <div class="admin-gift-actions flex flex-wrap justify-center gap-2 mt-3">
+              ${gift.reserved && !gift.paymentConfirmed ? `<button class="paymentStatusBtn fuchsia-bg text-white py-2 px-4 rounded-full transition" data-id="${gift.id}" data-confirmed="true">Confirmar pagamento</button><button class="releaseReservationBtn admin-secondary-button py-2 px-4 rounded-full transition" data-id="${gift.id}">Liberar reserva</button>` : ''}
+              ${gift.reserved && gift.paymentConfirmed ? `<button class="paymentStatusBtn admin-secondary-button py-2 px-4 rounded-full transition" data-id="${gift.id}" data-confirmed="false">Desfazer confirmação</button>` : ''}
               <button class="editBtn fuchsia-bg text-white py-2 px-4 rounded-full transition">Editar</button>
               <button class="saveBtn hidden fuchsia-bg text-white py-2 px-4 rounded-full transition">Salvar</button>
               <button class="editPhotoBtn admin-secondary-button py-2 px-4 rounded-full transition">Alterar foto</button>
@@ -1300,8 +1318,40 @@
         const editBtn = e.target.closest('.editBtn');
         const saveBtn = e.target.closest('.saveBtn');
         const deleteBtn = e.target.closest('.deleteBtn');
+        const paymentStatusBtn = e.target.closest('.paymentStatusBtn');
+        const releaseReservationBtn = e.target.closest('.releaseReservationBtn');
         const presentBtn = e.target.closest('.presentBtn');
         const editPhotoBtn = e.target.closest('.editPhotoBtn');
+
+        if (paymentStatusBtn) {
+          const giftId = paymentStatusBtn.dataset.id;
+          const confirmed = paymentStatusBtn.dataset.confirmed === 'true';
+          const prompt = confirmed
+            ? 'Você conferiu no Mercado Pago que este pagamento foi aprovado?'
+            : 'Remover a confirmação? O presente voltará a aguardar conferência.';
+          showConfirm(prompt, accepted => {
+            if (!accepted) return;
+            callServer('setGiftPaymentConfirmation', adminToken, giftId, confirmed)
+              .then(updatedGift => {
+                gifts = gifts.map(gift => gift.id === giftId ? normalizeGift(updatedGift) : gift);
+                renderGiftList();
+              })
+              .catch(error => showAlert(error.message));
+          });
+        }
+
+        if (releaseReservationBtn) {
+          const giftId = releaseReservationBtn.dataset.id;
+          showConfirm('Cancelar esta reserva pendente e deixar o presente disponível novamente?', accepted => {
+            if (!accepted) return;
+            callServer('releaseGiftReservation', adminToken, giftId)
+              .then(updatedGift => {
+                gifts = gifts.map(gift => gift.id === giftId ? normalizeGift(updatedGift) : gift);
+                renderGiftList();
+              })
+              .catch(error => showAlert(error.message));
+          });
+        }
 
         if (editBtn) {
           const div = editBtn.closest('.grid-item');
@@ -1323,7 +1373,7 @@
           if (name && !isNaN(price) && price > 0 && isSafePaymentLink(paymentLink)) {
             callServer('updateGift', adminToken, id, { name, category, price, paymentLink }, '', '')
               .then(updatedGift => {
-                gifts = gifts.map(gift => gift.id === id ? updatedGift : gift);
+                gifts = gifts.map(gift => gift.id === id ? normalizeGift(updatedGift) : gift);
                 renderGiftList();
               })
               .catch(error => showAlert(error.message));
@@ -1373,7 +1423,7 @@
             readFileAsDataUrl(file)
               .then(dataUrl => callServer('updateGift', adminToken, giftId, gift, dataUrl, file.name))
               .then(updatedGift => {
-                gifts = gifts.map(item => item.id === giftId ? updatedGift : item);
+                gifts = gifts.map(item => item.id === giftId ? normalizeGift(updatedGift) : item);
                 renderGiftList();
               })
               .catch(error => showAlert(error.message));
@@ -1386,15 +1436,17 @@
         if (payerName && currentGiftId) {
           callServer('reserveGift', currentGiftId, payerName)
             .then(result => {
-              gifts = gifts.map(gift => gift.id === currentGiftId ? { ...gift, paid: true, paidBy: payerName } : gift);
+              gifts = gifts.map(gift => gift.id === currentGiftId
+                ? { ...gift, reserved: true, reservedBy: payerName, paymentConfirmed: false }
+                : gift);
               presentModal.style.display = 'none';
               payerNameInput.value = '';
               currentGiftId = null;
               renderGiftList();
               if (result.paymentLink && isSafePaymentLink(result.paymentLink)) {
-                showAlert('Presente reservado. Clique no link abaixo para concluir o pagamento.', result.paymentLink);
+                showAlert('Presente reservado e aguardando confirmação. Use o link abaixo para pagar no Mercado Pago.', result.paymentLink);
               } else {
-                showAlert('Presente reservado. Nenhum link de pagamento foi configurado.');
+                showAlert('Presente reservado e aguardando confirmação. Faça o pagamento pela chave Pix ou QR Code exibido na página.');
               }
             })
             .catch(error => {
