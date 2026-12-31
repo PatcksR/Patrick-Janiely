@@ -381,7 +381,7 @@
 
           <section id="welcomeImageAdminSection" class="bg-white rounded-lg shadow-md p-6 mb-6 hidden">
             <h3 class="text-xl font-semibold mb-2">Fotos do carrossel da primeira tela</h3>
-            <p class="text-gray-600 mb-4">Adicione até 10 fotos, com no máximo 2 MB cada. Elas serão salvas no Drive e exibidas automaticamente; você também pode usar as setas, os pontos ou pausar o carrossel.</p>
+            <p class="text-gray-600 mb-4">Adicione até 10 fotos, com no máximo 10 MB cada. Elas serão salvas no Drive e exibidas automaticamente; você também pode usar as setas, os pontos ou pausar o carrossel.</p>
             <div id="welcomeImageAdminList" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 mb-4"></div>
             <div class="flex flex-col sm:flex-row gap-3">
               <input id="welcomeImageInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple aria-label="Escolher fotos para o carrossel" class="flex-grow p-2 border rounded-md focus:outline-none focus:ring-2 fuchsia-focus">
@@ -555,6 +555,7 @@
     let activeWelcomeImageLayer = 'B';
     let welcomeCarouselLoading = false;
     let welcomeCarouselPaused = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
     const MAX_WELCOME_IMAGES = 10;
     const WELCOME_CAROUSEL_INTERVAL_MS = 6500;
     const ADMIN_REMEMBER_KEY = 'patrick-janiely-admin-auto-login';
@@ -1144,9 +1145,9 @@
         welcomeImageInput.value = '';
         return;
       }
-      const oversizedFile = files.find(file => file.size > 2 * 1024 * 1024);
+      const oversizedFile = files.find(file => file.size > MAX_IMAGE_BYTES);
       if (oversizedFile) {
-        showAlert(`A foto "${oversizedFile.name}" ultrapassa o limite de 2 MB.`);
+        showAlert(`A foto "${oversizedFile.name}" ultrapassa o limite de 10 MB.`);
         welcomeImageInput.value = '';
         return;
       }
@@ -1177,8 +1178,8 @@
     qrCodeInput.addEventListener('change', (e) => {
       const file = e.target.files[0];
       if (file) {
-        if (file.size > 2 * 1024 * 1024) {
-          showAlert('Escolha uma imagem de QR Code menor que 2 MB.');
+        if (file.size > MAX_IMAGE_BYTES) {
+          showAlert('Escolha uma imagem de QR Code menor que 10 MB.');
           qrCodeInput.value = '';
           return;
         }
@@ -1200,8 +1201,8 @@
       const paymentLink = giftPaymentLinkInput.value.trim();
       const file = giftImageInput.files[0];
       if (name && price > 0 && category && isSafePaymentLink(paymentLink)) {
-        if (file && file.size > 2 * 1024 * 1024) {
-          showAlert('Escolha uma imagem menor que 2 MB.');
+        if (file && file.size > MAX_IMAGE_BYTES) {
+          showAlert('Escolha uma imagem menor que 10 MB.');
           return;
         }
         const imagePromise = file ? readFileAsDataUrl(file) : Promise.resolve('');
@@ -1279,7 +1280,7 @@
           div.className = 'grid-item bg-white rounded-lg shadow-md p-4 text-center relative';
           div.innerHTML = `
             <button class="deleteBtn admin-delete-button absolute top-2 left-2 w-7 h-7 rounded-full flex items-center justify-center transition" data-id="${gift.id}" aria-label="Excluir presente">×</button>
-            ${gift.image ? `<img src="${escapeHtml(gift.image)}" class="w-full h-36 object-cover rounded-xl mb-3" alt="${escapeHtml(gift.name)}">` : ''}
+            ${gift.image ? `<img src="${escapeHtml(gift.image)}" class="w-full h-24 md:h-28 object-cover rounded-xl mb-3" alt="${escapeHtml(gift.name)}">` : ''}
             <div contenteditable="false" class="font-medium mb-1" data-field="name">${escapeHtml(gift.name)}</div>
             <select class="w-full p-1 border rounded-md mb-1 hidden" data-field="category">
               <option value="${escapeHtml(gift.category || '')}" selected>${escapeHtml(gift.category || 'Selecione uma categoria')}</option>
@@ -1414,8 +1415,8 @@
           const giftId = input.dataset.id;
           const file = input.files[0];
           if (file) {
-            if (file.size > 2 * 1024 * 1024) {
-              showAlert('Escolha uma imagem menor que 2 MB.');
+            if (file.size > MAX_IMAGE_BYTES) {
+              showAlert('Escolha uma imagem menor que 10 MB.');
               input.value = '';
               return;
             }
