@@ -15,6 +15,126 @@
     .grid-item:hover { transform: scale(1.02); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
     .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; }
     .modal-content { background: white; padding: 20px; border-radius: 8px; width: 90%; max-width: 400px; margin: 10% auto; }
+    #mainScreen { background: #f8f5f7; }
+    #mainScreen.admin-mode > header {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(125deg, #7d124f 0%, #b51a73 55%, #d45d99 100%);
+      box-shadow: 0 12px 32px rgba(94, 20, 64, 0.2);
+    }
+    #mainScreen.admin-mode > header::after {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 85% 15%, rgba(255,255,255,0.2), transparent 35%);
+      content: '';
+      pointer-events: none;
+    }
+    #mainScreen.admin-mode > header h1,
+    #mainScreen.admin-mode > header h2,
+    #adminPanelBadge { position: relative; z-index: 1; }
+    #adminPanelBadge {
+      width: fit-content;
+      margin: 0 auto 0.75rem;
+      padding: 0.35rem 0.8rem;
+      border: 1px solid rgba(255,255,255,0.32);
+      border-radius: 9999px;
+      color: #ffe4f1;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+    }
+    #mainScreen.admin-mode main { max-width: 1440px; }
+    #mainScreen.admin-mode main aside,
+    #mainScreen.admin-mode main section {
+      border: 1px solid #f0e5ec;
+      border-radius: 1.15rem;
+      box-shadow: 0 10px 28px rgba(56, 32, 47, 0.06);
+    }
+    #mainScreen.admin-mode main section { transition: box-shadow 180ms ease, transform 180ms ease; }
+    #mainScreen.admin-mode main section:hover { box-shadow: 0 14px 32px rgba(56, 32, 47, 0.1); }
+    #mainScreen.admin-mode input:not([type="checkbox"]):not([type="file"]),
+    #mainScreen.admin-mode select {
+      border-color: #e7d9e1;
+      border-radius: 0.75rem;
+    }
+    #mainScreen.admin-mode input:focus,
+    #mainScreen.admin-mode select:focus {
+      border-color: #c71585;
+      box-shadow: 0 0 0 3px rgba(199, 21, 133, 0.12);
+      outline: none;
+    }
+    #mainScreen.admin-mode button { transition: background 180ms ease, box-shadow 180ms ease, transform 180ms ease; }
+    #mainScreen.admin-mode button:focus-visible {
+      outline: 3px solid rgba(199, 21, 133, 0.35);
+      outline-offset: 2px;
+    }
+    #mainScreen.admin-mode button:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+      transform: none;
+    }
+    #mainScreen.admin-mode .fuchsia-bg {
+      background: linear-gradient(135deg, #b61e76, #d34b91);
+      box-shadow: 0 5px 14px rgba(182, 30, 118, 0.18);
+    }
+    #mainScreen.admin-mode .fuchsia-bg:hover {
+      background: linear-gradient(135deg, #9d165f, #bd367e);
+      box-shadow: 0 8px 18px rgba(182, 30, 118, 0.24);
+      transform: translateY(-1px);
+    }
+    #mainScreen.admin-mode .bg-gray-300 {
+      border: 1px solid #eadfe6;
+      background: #f8f3f6;
+    }
+    #mainScreen.admin-mode .bg-gray-300:hover { background: #f0e7ed; }
+    #adminSummary > div {
+      border: 1px solid #f0e5ec;
+      border-radius: 1.15rem;
+      background: white;
+      padding: 1.1rem 1.25rem;
+      box-shadow: 0 10px 28px rgba(56, 32, 47, 0.06);
+    }
+    .admin-summary-label { color: #786b74; font-size: 0.8rem; font-weight: 600; }
+    .admin-summary-value { color: #6f174e; font-size: 1.8rem; font-weight: 700; line-height: 1.2; }
+    #mainScreen.admin-mode #backToAuthFromMainBtn {
+      border: 1px solid #eadfe6;
+      background: white;
+      color: #6f174e;
+      box-shadow: 0 4px 12px rgba(56, 32, 47, 0.05);
+    }
+    #mainScreen.admin-mode #backToAuthFromMainBtn:hover { background: #fff7fb; }
+    .admin-gift-actions { flex-wrap: wrap; }
+    .admin-gift-actions button { border-radius: 9999px; }
+    #mainScreen.admin-mode .grid-item {
+      border: 1px solid #f0e5ec;
+      border-radius: 1rem;
+      box-shadow: 0 8px 22px rgba(56, 32, 47, 0.06);
+    }
+    #mainScreen.admin-mode .grid-item:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 14px 28px rgba(56, 32, 47, 0.12);
+    }
+    #mainScreen.admin-mode [contenteditable="true"] {
+      border: 1px solid #e7d9e1;
+      border-radius: 0.5rem;
+      padding: 0.25rem 0.4rem;
+    }
+    .admin-secondary-button {
+      border: 1px solid #eadfe6;
+      background: #f8f3f6;
+      color: #6f174e;
+    }
+    .admin-secondary-button:hover { background: #f0e7ed; }
+    .admin-delete-button {
+      border: 1px solid #fee2e2;
+      background: #fff1f2;
+      color: #be123c;
+    }
+    .admin-delete-button:hover { background: #ffe4e6; }
+    @media (max-width: 640px) {
+      #mainScreen.admin-mode > header { padding: 1.5rem 1rem; }
+      #adminSummary > div { padding: 0.9rem 1rem; }
+    }
     .welcome-bg {
       min-height: 100vh;
       min-height: 100svh;
@@ -31,10 +151,12 @@
       height: 100%;
       object-fit: cover;
       object-position: center 45%;
-      transition: transform 8s ease;
+      opacity: 0;
+      transition: opacity 900ms ease, transform 8s ease;
     }
+    .welcome-background-image.is-active { opacity: 1; }
     @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-      .welcome-bg:hover .welcome-background-image { transform: scale(1.035); }
+      .welcome-bg:hover .welcome-background-image.is-active { transform: scale(1.035); }
     }
     .welcome-overlay {
       position: relative;
@@ -96,6 +218,37 @@
       border: 1px solid rgba(255, 255, 255, 0.12);
       background: rgba(15, 10, 17, 0.3);
     }
+    .welcome-carousel-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      margin: -0.75rem auto 1.5rem;
+    }
+    .welcome-carousel-arrow, .welcome-carousel-toggle, .welcome-carousel-dot {
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      background: rgba(20, 12, 22, 0.36);
+      color: white;
+      transition: background 180ms ease, transform 180ms ease;
+    }
+    .welcome-carousel-arrow, .welcome-carousel-toggle {
+      min-width: 2.25rem;
+      min-height: 2.25rem;
+      border-radius: 9999px;
+    }
+    .welcome-carousel-arrow:hover, .welcome-carousel-toggle:hover { background: rgba(255, 255, 255, 0.2); }
+    .welcome-carousel-dot {
+      width: 0.55rem;
+      height: 0.55rem;
+      padding: 0;
+      border-radius: 9999px;
+      opacity: 0.6;
+    }
+    .welcome-carousel-dot.is-active {
+      width: 1.25rem;
+      background: #f1b6d2;
+      opacity: 1;
+    }
     .welcome-primary {
       background: #d34b91;
       box-shadow: 0 10px 28px rgba(178, 39, 111, 0.32);
@@ -120,6 +273,8 @@
     }
     @media (prefers-reduced-motion: reduce) {
       .welcome-card { animation: none; }
+      .welcome-background-image { transition: none; }
+      .welcome-carousel-arrow, .welcome-carousel-toggle, .welcome-carousel-dot { transition: none; }
     }
     .custom-alert, .custom-confirm, .custom-prompt {
       display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); z-index: 1001;
@@ -132,7 +287,8 @@
 </head>
 <body class="font-sans">
   <div id="authScreen" class="welcome-bg">
-    <img id="welcomeBackgroundImage" class="welcome-background-image hidden" alt="" aria-hidden="true">
+    <img id="welcomeBackgroundImageA" class="welcome-background-image" alt="" aria-hidden="true">
+    <img id="welcomeBackgroundImageB" class="welcome-background-image" alt="" aria-hidden="true">
     <div class="welcome-overlay">
       <div class="welcome-card">
         <p class="welcome-kicker">NOSSO CASAMENTO</p>
@@ -148,12 +304,23 @@
           </div>
           <p id="countdownStatus" class="text-sm text-white text-opacity-90">Carregando contagem regressiva...</p>
         </section>
+        <div id="welcomeCarouselControls" class="welcome-carousel-controls hidden" role="group" aria-label="Controles das fotos de fundo">
+          <button id="welcomeCarouselPrev" type="button" class="welcome-carousel-arrow" aria-label="Foto anterior">‹</button>
+          <div id="welcomeCarouselDots" class="flex items-center gap-2"></div>
+          <button id="welcomeCarouselNext" type="button" class="welcome-carousel-arrow" aria-label="Próxima foto">›</button>
+          <button id="welcomeCarouselToggle" type="button" class="welcome-carousel-toggle text-xs px-2" aria-label="Pausar carrossel">Pausar</button>
+        </div>
         <button id="guestBtn" class="welcome-primary text-white py-4 px-8 rounded-full text-lg font-semibold transition transform hover:scale-105">Sou Convidado</button>
         <div>
           <button id="adminBtn" class="welcome-admin-button mt-4 py-2 px-4 rounded-full text-sm transition">Sou Administrador</button>
         </div>
         <div id="adminLogin" class="welcome-admin-login hidden mt-4 p-5 rounded-2xl shadow-lg w-full max-w-md mx-auto">
           <p class="text-gray-700 mb-4">Entre com a conta Google autorizada para administrar a lista.</p>
+          <label for="rememberAdminCheckbox" class="mb-2 flex items-center justify-center gap-2 text-sm text-gray-700">
+            <input id="rememberAdminCheckbox" type="checkbox" class="h-4 w-4 accent-pink-600">
+            <span>Manter conectado neste dispositivo</span>
+          </label>
+          <p class="mb-4 text-xs text-gray-500">Use esta opção apenas em um dispositivo pessoal.</p>
           <div id="googleSignInButton" class="flex justify-center"></div>
           <p id="googleLoginStatus" class="text-red-600 mt-2 hidden"></p>
           <button id="backToAuthBtn" class="w-full mt-4 bg-gray-200 text-gray-700 py-2 px-4 rounded-lg hover:bg-gray-300 transition">Voltar</button>
@@ -164,6 +331,7 @@
 
   <div id="mainScreen" class="min-h-screen flex flex-col hidden">
     <header class="fuchsia-bg text-white text-center py-6">
+      <p id="adminPanelBadge" class="hidden">PAINEL ADMINISTRATIVO</p>
       <h1 class="text-3xl md:text-4xl font-bold">Lista de Presentes</h1>
       <h2 class="text-2xl md:text-3xl mt-2">Patrick & Janiely</h2>
     </header>
@@ -171,6 +339,12 @@
     <main class="flex-grow container mx-auto p-4">
       <div class="mb-6">
         <button id="backToAuthFromMainBtn" class="fuchsia-bg text-white py-2 px-4 rounded-md fuchsia-hover transition">Voltar</button>
+      </div>
+
+      <div id="adminSummary" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+        <div><p class="admin-summary-label">Presentes cadastrados</p><p id="adminGiftTotal" class="admin-summary-value">0</p></div>
+        <div><p class="admin-summary-label">Disponíveis</p><p id="adminGiftAvailable" class="admin-summary-value">0</p></div>
+        <div><p class="admin-summary-label">Reservados</p><p id="adminGiftReserved" class="admin-summary-value">0</p></div>
       </div>
 
       <div class="flex flex-col md:flex-row gap-6">
@@ -205,14 +379,14 @@
           </section>
 
           <section id="welcomeImageAdminSection" class="bg-white rounded-lg shadow-md p-6 mb-6 hidden">
-            <h3 class="text-xl font-semibold mb-2">Imagem de fundo da primeira tela</h3>
-            <p class="text-gray-600 mb-4">Escolha uma foto do casal. Ela será salva no Drive e ajustada automaticamente para celular e computador (máximo de 2 MB).</p>
-            <img id="welcomeImagePreview" class="hidden w-full max-h-56 object-cover rounded-xl mb-4" alt="Imagem de fundo atual da primeira tela">
+            <h3 class="text-xl font-semibold mb-2">Fotos do carrossel da primeira tela</h3>
+            <p class="text-gray-600 mb-4">Adicione até 10 fotos, com no máximo 2 MB cada. Elas serão salvas no Drive e exibidas automaticamente; você também pode usar as setas, os pontos ou pausar o carrossel.</p>
+            <div id="welcomeImageAdminList" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 mb-4"></div>
             <div class="flex flex-col sm:flex-row gap-3">
-              <input id="welcomeImageInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif" aria-label="Escolher imagem de fundo" class="flex-grow p-2 border rounded-md focus:outline-none focus:ring-2 fuchsia-focus">
-              <button id="saveWelcomeImageBtn" class="fuchsia-bg text-white py-2 px-4 rounded-md fuchsia-hover transition">Salvar imagem</button>
-              <button id="clearWelcomeImageBtn" class="bg-gray-300 text-gray-700 py-2 px-4 rounded-md hover:bg-gray-400 transition">Remover imagem</button>
+              <input id="welcomeImageInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple aria-label="Escolher fotos para o carrossel" class="flex-grow p-2 border rounded-md focus:outline-none focus:ring-2 fuchsia-focus">
+              <button id="addWelcomeImagesBtn" class="fuchsia-bg text-white py-2 px-4 rounded-md fuchsia-hover transition">Adicionar fotos</button>
             </div>
+            <p id="welcomeImageCount" class="text-sm text-gray-500 mt-2"></p>
           </section>
 
           <!-- Pix and QR Code Section -->
@@ -372,6 +546,15 @@
     let qrCode = '';
     let countdownTarget = '';
     let countdownInterval = null;
+    let welcomeImages = [];
+    let welcomeCarouselInterval = null;
+    let currentWelcomeImageIndex = -1;
+    let activeWelcomeImageLayer = 'B';
+    let welcomeCarouselLoading = false;
+    let welcomeCarouselPaused = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const MAX_WELCOME_IMAGES = 10;
+    const WELCOME_CAROUSEL_INTERVAL_MS = 6500;
+    const ADMIN_REMEMBER_KEY = 'patrick-janiely-admin-auto-login';
     let adminToken = '';
     let authClientId = '';
     let googleLoginInitialized = false;
@@ -381,9 +564,15 @@
     // DOM Elements
     const authScreen = document.getElementById('authScreen');
     const mainScreen = document.getElementById('mainScreen');
+    const adminPanelBadge = document.getElementById('adminPanelBadge');
+    const adminSummary = document.getElementById('adminSummary');
+    const adminGiftTotal = document.getElementById('adminGiftTotal');
+    const adminGiftAvailable = document.getElementById('adminGiftAvailable');
+    const adminGiftReserved = document.getElementById('adminGiftReserved');
     const adminBtn = document.getElementById('adminBtn');
     const guestBtn = document.getElementById('guestBtn');
     const adminLogin = document.getElementById('adminLogin');
+    const rememberAdminCheckbox = document.getElementById('rememberAdminCheckbox');
     const googleSignInButton = document.getElementById('googleSignInButton');
     const googleLoginStatus = document.getElementById('googleLoginStatus');
     const backToAuthBtn = document.getElementById('backToAuthBtn');
@@ -399,12 +588,18 @@
     const countdownTargetInput = document.getElementById('countdownTargetInput');
     const saveCountdownBtn = document.getElementById('saveCountdownBtn');
     const clearCountdownBtn = document.getElementById('clearCountdownBtn');
-    const welcomeBackgroundImage = document.getElementById('welcomeBackgroundImage');
+    const welcomeBackgroundImageA = document.getElementById('welcomeBackgroundImageA');
+    const welcomeBackgroundImageB = document.getElementById('welcomeBackgroundImageB');
+    const welcomeCarouselControls = document.getElementById('welcomeCarouselControls');
+    const welcomeCarouselDots = document.getElementById('welcomeCarouselDots');
+    const welcomeCarouselPrev = document.getElementById('welcomeCarouselPrev');
+    const welcomeCarouselNext = document.getElementById('welcomeCarouselNext');
+    const welcomeCarouselToggle = document.getElementById('welcomeCarouselToggle');
     const welcomeImageAdminSection = document.getElementById('welcomeImageAdminSection');
-    const welcomeImagePreview = document.getElementById('welcomeImagePreview');
+    const welcomeImageAdminList = document.getElementById('welcomeImageAdminList');
+    const welcomeImageCount = document.getElementById('welcomeImageCount');
     const welcomeImageInput = document.getElementById('welcomeImageInput');
-    const saveWelcomeImageBtn = document.getElementById('saveWelcomeImageBtn');
-    const clearWelcomeImageBtn = document.getElementById('clearWelcomeImageBtn');
+    const addWelcomeImagesBtn = document.getElementById('addWelcomeImagesBtn');
     const setPixBtn = document.getElementById('setPixBtn');
     const qrCodeImg = document.getElementById('qrCode');
     const qrCodeInput = document.getElementById('qrCodeInput');
@@ -434,6 +629,43 @@
     const promptInput = document.getElementById('promptInput');
     const promptOk = document.getElementById('promptOk');
     const promptCancel = document.getElementById('promptCancel');
+
+    function setAdminMode(enabled) {
+      isAdmin = enabled;
+      mainScreen.classList.toggle('admin-mode', enabled);
+      adminPanelBadge.classList.toggle('hidden', !enabled);
+      adminSummary.classList.toggle('hidden', !enabled);
+      backToAuthFromMainBtn.textContent = enabled ? 'Sair do painel' : 'Voltar';
+    }
+
+    function getRememberAdminPreference() {
+      try {
+        return window.localStorage.getItem(ADMIN_REMEMBER_KEY) === 'true';
+      } catch (error) {
+        console.error('Não foi possível ler a preferência de login neste navegador.', error);
+        return false;
+      }
+    }
+
+    function saveRememberAdminPreference(remember) {
+      try {
+        if (remember) window.localStorage.setItem(ADMIN_REMEMBER_KEY, 'true');
+        else window.localStorage.removeItem(ADMIN_REMEMBER_KEY);
+        return true;
+      } catch (error) {
+        console.error('Não foi possível salvar a preferência de login neste navegador.', error);
+        return false;
+      }
+    }
+
+    function disableRememberedAdminLogin() {
+      const preferenceCleared = saveRememberAdminPreference(false);
+      if (window.google && window.google.accounts && window.google.accounts.id) {
+        window.google.accounts.id.disableAutoSelect();
+      }
+      rememberAdminCheckbox.checked = false;
+      return preferenceCleared;
+    }
 
     // Custom Alert, Confirm, and Prompt Functions
     function showAlert(message, link) {
@@ -477,7 +709,7 @@
 
     closeAlert.onclick = () => customAlert.style.display = 'none';
 
-    function renderGoogleSignIn() {
+    function renderGoogleSignIn(autoSelect) {
       googleLoginStatus.classList.add('hidden');
       googleSignInButton.innerHTML = '';
       if (!authClientId) {
@@ -493,11 +725,16 @@
       if (!googleLoginInitialized) {
         google.accounts.id.initialize({
           client_id: authClientId,
+          auto_select: autoSelect,
           callback: async response => {
             try {
               await callServer('verifyAdmin', response.credential);
+              const preferenceSaved = saveRememberAdminPreference(rememberAdminCheckbox.checked);
+              if (!rememberAdminCheckbox.checked && window.google && window.google.accounts && window.google.accounts.id) {
+                window.google.accounts.id.disableAutoSelect();
+              }
               adminToken = response.credential;
-              isAdmin = true;
+              setAdminMode(true);
               authScreen.classList.add('hidden');
               mainScreen.classList.remove('hidden');
               setPixBtn.classList.remove('hidden');
@@ -506,6 +743,9 @@
               qrUploadSection.classList.remove('hidden');
               addGiftSection.classList.remove('hidden');
               renderGiftList();
+              if (!preferenceSaved) {
+                showAlert('O login funcionou, mas não foi possível salvar a preferência neste navegador.');
+              }
             } catch (error) {
               googleLoginStatus.textContent = error.message;
               googleLoginStatus.classList.remove('hidden');
@@ -522,11 +762,12 @@
       });
     }
 
-    function waitForGoogleIdentity(attempt) {
+    function waitForGoogleIdentity(attempt, autoSelect, showPrompt) {
       if (window.google && window.google.accounts) {
-        renderGoogleSignIn();
+        renderGoogleSignIn(autoSelect);
+        if (showPrompt && googleLoginInitialized) window.google.accounts.id.prompt();
       } else if (attempt < 20) {
-        setTimeout(() => waitForGoogleIdentity(attempt + 1), 250);
+        setTimeout(() => waitForGoogleIdentity(attempt + 1, autoSelect, showPrompt), 250);
       } else {
         googleLoginStatus.textContent = 'Não foi possível carregar o login Google. Verifique a conexão e recarregue a página.';
         googleLoginStatus.classList.remove('hidden');
@@ -544,13 +785,22 @@
         pixKeyDisplay.textContent = pixKey;
         qrCodeImg.src = qrCode;
         qrCodeImg.classList.toggle('hidden', !qrCode);
-        setWelcomeBackground(data.welcomeImage || '');
+        loadWelcomeImages(data);
         countdownTargetInput.value = countdownTarget ? toLocalDateTimeInput(countdownTarget) : '';
         renderCountdown();
         renderGiftList();
       } catch (error) {
         showAlert('Não foi possível carregar a lista: ' + error.message);
       }
+    }
+
+    function attemptRememberedAdminLogin() {
+      if (!getRememberAdminPreference()) return;
+      rememberAdminCheckbox.checked = true;
+      adminLogin.classList.remove('hidden');
+      googleLoginStatus.textContent = 'Tentando reconectar. Se necessário, entre pelo botão do Google.';
+      googleLoginStatus.classList.remove('hidden');
+      waitForGoogleIdentity(0, true, true);
     }
 
     function isSafeDriveImageUrl(value) {
@@ -562,18 +812,153 @@
       }
     }
 
-    function setWelcomeBackground(imageUrl) {
-      if (isSafeDriveImageUrl(imageUrl)) {
-        welcomeBackgroundImage.src = imageUrl;
-        welcomeBackgroundImage.classList.remove('hidden');
-        welcomeImagePreview.src = imageUrl;
-        welcomeImagePreview.classList.remove('hidden');
-      } else {
-        welcomeBackgroundImage.removeAttribute('src');
-        welcomeBackgroundImage.classList.add('hidden');
-        welcomeImagePreview.removeAttribute('src');
-        welcomeImagePreview.classList.add('hidden');
+    function loadWelcomeImages(data) {
+      const sourceImages = Array.isArray(data.welcomeImages)
+        ? data.welcomeImages
+        : data.welcomeImage
+          ? [{ fileId: '', url: data.welcomeImage }]
+          : [];
+      if (sourceImages.length > MAX_WELCOME_IMAGES) {
+        throw new Error('O carrossel retornou mais fotos do que o limite permitido.');
       }
+      if (sourceImages.some(image => !image || typeof image !== 'object')) {
+        throw new Error('Os dados das fotos do carrossel estão inválidos.');
+      }
+      welcomeImages = sourceImages.map(image => ({
+        fileId: String(image.fileId || ''),
+        url: String(image.url || '')
+      }));
+      if (welcomeImages.some(image => !isSafeDriveImageUrl(image.url))) {
+        throw new Error('Uma foto do carrossel possui um endereço inválido.');
+      }
+      renderWelcomeCarousel();
+      renderWelcomeImageAdminList();
+    }
+
+    function renderWelcomeCarousel() {
+      if (welcomeCarouselInterval) clearInterval(welcomeCarouselInterval);
+      welcomeCarouselInterval = null;
+      welcomeBackgroundImageA.classList.remove('is-active');
+      welcomeBackgroundImageB.classList.remove('is-active');
+      welcomeBackgroundImageA.removeAttribute('src');
+      welcomeBackgroundImageB.removeAttribute('src');
+      welcomeBackgroundImageA.onload = null;
+      welcomeBackgroundImageB.onload = null;
+      welcomeBackgroundImageA.onerror = null;
+      welcomeBackgroundImageB.onerror = null;
+      welcomeCarouselLoading = false;
+      currentWelcomeImageIndex = -1;
+      activeWelcomeImageLayer = 'B';
+      welcomeCarouselDots.innerHTML = '';
+      welcomeCarouselControls.classList.toggle('hidden', welcomeImages.length < 2);
+
+      welcomeImages.forEach((image, index) => {
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = 'welcome-carousel-dot';
+        dot.setAttribute('aria-label', `Mostrar foto ${index + 1}`);
+        dot.setAttribute('aria-current', 'false');
+        dot.addEventListener('click', () => {
+          showWelcomeSlide(index);
+          startWelcomeCarouselTimer();
+        });
+        welcomeCarouselDots.appendChild(dot);
+      });
+
+      if (welcomeImages.length) showWelcomeSlide(0);
+      startWelcomeCarouselTimer();
+    }
+
+    function showWelcomeSlide(index) {
+      if (!welcomeImages.length || welcomeCarouselLoading) return;
+      const nextIndex = (index + welcomeImages.length) % welcomeImages.length;
+      if (nextIndex === currentWelcomeImageIndex) return;
+
+      const nextLayer = activeWelcomeImageLayer === 'A' ? 'B' : 'A';
+      const nextImage = nextLayer === 'A' ? welcomeBackgroundImageA : welcomeBackgroundImageB;
+      const previousImage = activeWelcomeImageLayer === 'A' ? welcomeBackgroundImageA : welcomeBackgroundImageB;
+      let completed = false;
+      welcomeCarouselLoading = true;
+
+      nextImage.onload = () => {
+        if (completed) return;
+        completed = true;
+        welcomeCarouselLoading = false;
+        nextImage.classList.add('is-active');
+        previousImage.classList.remove('is-active');
+        activeWelcomeImageLayer = nextLayer;
+        currentWelcomeImageIndex = nextIndex;
+        Array.from(welcomeCarouselDots.children).forEach((dot, dotIndex) => {
+          dot.classList.toggle('is-active', dotIndex === nextIndex);
+          dot.setAttribute('aria-current', dotIndex === nextIndex ? 'true' : 'false');
+        });
+      };
+      nextImage.onerror = () => {
+        if (completed) return;
+        completed = true;
+        welcomeCarouselLoading = false;
+        nextImage.removeAttribute('src');
+        currentWelcomeImageIndex = nextIndex;
+        console.error('Não foi possível carregar uma foto do carrossel.');
+      };
+      nextImage.src = welcomeImages[nextIndex].url;
+      if (nextImage.complete && nextImage.naturalWidth > 0) nextImage.onload();
+    }
+
+    function startWelcomeCarouselTimer() {
+      if (welcomeCarouselInterval) clearInterval(welcomeCarouselInterval);
+      welcomeCarouselInterval = null;
+      if (welcomeImages.length > 1 && !welcomeCarouselPaused) {
+        welcomeCarouselInterval = setInterval(
+          () => showWelcomeSlide(currentWelcomeImageIndex + 1),
+          WELCOME_CAROUSEL_INTERVAL_MS
+        );
+      }
+      welcomeCarouselToggle.textContent = welcomeCarouselPaused ? 'Reproduzir' : 'Pausar';
+      welcomeCarouselToggle.setAttribute('aria-label', welcomeCarouselPaused ? 'Reproduzir carrossel' : 'Pausar carrossel');
+      welcomeCarouselToggle.setAttribute('aria-pressed', String(welcomeCarouselPaused));
+    }
+
+    function renderWelcomeImageAdminList() {
+      welcomeImageAdminList.innerHTML = '';
+      welcomeImages.forEach((image, index) => {
+        const card = document.createElement('div');
+        card.className = 'relative overflow-hidden rounded-xl border bg-gray-50';
+        const preview = document.createElement('img');
+        preview.src = image.url;
+        preview.alt = `Foto ${index + 1} do carrossel`;
+        preview.className = 'h-28 w-full object-cover';
+        const removeButton = document.createElement('button');
+        removeButton.type = 'button';
+        removeButton.textContent = 'Remover';
+        removeButton.className = 'w-full py-2 text-sm text-red-700 hover:bg-red-50 transition';
+        removeButton.disabled = !image.fileId;
+        removeButton.title = image.fileId ? `Remover foto ${index + 1}` : 'Esta foto não pode ser removida pela versão atual';
+        removeButton.addEventListener('click', () => removeWelcomeImageFromCarousel(image));
+        card.append(preview, removeButton);
+        welcomeImageAdminList.appendChild(card);
+      });
+      welcomeImageCount.textContent = `${welcomeImages.length} de ${MAX_WELCOME_IMAGES} fotos adicionadas.`;
+      const isFull = welcomeImages.length >= MAX_WELCOME_IMAGES;
+      welcomeImageInput.disabled = isFull;
+      addWelcomeImagesBtn.disabled = isFull;
+    }
+
+    function removeWelcomeImageFromCarousel(image) {
+      if (!image.fileId) {
+        showAlert('Essa foto não possui um identificador para remoção. Atualize os dados do Apps Script e tente novamente.');
+        return;
+      }
+      showConfirm('Remover esta foto do carrossel?', async confirmed => {
+        if (!confirmed) return;
+        try {
+          welcomeImages = await callServer('removeWelcomeImage', adminToken, image.fileId);
+          renderWelcomeCarousel();
+          renderWelcomeImageAdminList();
+        } catch (error) {
+          showAlert(error.message);
+        }
+      });
     }
 
     function toLocalDateTimeInput(isoDate) {
@@ -625,6 +1010,7 @@
     // Event Listeners
     adminBtn.addEventListener('click', async () => {
       adminLogin.classList.remove('hidden');
+      rememberAdminCheckbox.checked = getRememberAdminPreference();
       googleLoginStatus.textContent = 'Carregando login Google...';
       googleLoginStatus.classList.remove('hidden');
       try {
@@ -632,15 +1018,15 @@
         authClientId = data.authClientId;
         countdownTarget = data.countdownTarget || '';
         countdownTargetInput.value = countdownTarget ? toLocalDateTimeInput(countdownTarget) : '';
-        setWelcomeBackground(data.welcomeImage || '');
+        loadWelcomeImages(data);
         renderCountdown();
-        waitForGoogleIdentity(0);
+        waitForGoogleIdentity(0, rememberAdminCheckbox.checked, false);
       } catch (error) {
         googleLoginStatus.textContent = error.message;
       }
     });
     guestBtn.addEventListener('click', async () => {
-      isAdmin = false;
+      setAdminMode(false);
       authScreen.classList.add('hidden');
       mainScreen.classList.remove('hidden');
       setPixBtn.classList.add('hidden');
@@ -661,11 +1047,15 @@
       if (isAdmin) {
         showConfirm('Tem certeza que deseja sair?', (confirmed) => {
           if (confirmed) {
+            const preferenceCleared = disableRememberedAdminLogin();
             mainScreen.classList.add('hidden');
             authScreen.classList.remove('hidden');
             adminLogin.classList.add('hidden');
             adminToken = '';
-            isAdmin = false;
+            setAdminMode(false);
+            if (!preferenceCleared) {
+              showAlert('Você saiu, mas o navegador não permitiu limpar a preferência de login. Verifique as permissões de armazenamento antes de encerrar a página.');
+            }
           }
         });
       } else {
@@ -673,7 +1063,7 @@
         authScreen.classList.remove('hidden');
         adminLogin.classList.add('hidden');
         adminToken = '';
-        isAdmin = false;
+        setAdminMode(false);
       }
     });
 
@@ -715,46 +1105,60 @@
       }
     });
 
-    saveWelcomeImageBtn.addEventListener('click', async () => {
-      const file = welcomeImageInput.files[0];
-      if (!file) {
-        showAlert('Escolha uma imagem para a tela inicial.');
-        return;
-      }
-      if (file.size > 2 * 1024 * 1024) {
-        showAlert('Escolha uma imagem menor que 2 MB.');
-        welcomeImageInput.value = '';
-        return;
-      }
-      saveWelcomeImageBtn.disabled = true;
-      try {
-        const dataUrl = await readFileAsDataUrl(file);
-        const imageUrl = await callServer('saveWelcomeImage', adminToken, dataUrl, file.name);
-        setWelcomeBackground(imageUrl);
-        welcomeImageInput.value = '';
-        showAlert('Imagem de fundo salva. Ela já aparece na primeira tela.');
-      } catch (error) {
-        showAlert(error.message);
-      } finally {
-        saveWelcomeImageBtn.disabled = false;
-      }
+    welcomeCarouselPrev.addEventListener('click', () => {
+      showWelcomeSlide(currentWelcomeImageIndex - 1);
+      startWelcomeCarouselTimer();
     });
 
-    clearWelcomeImageBtn.addEventListener('click', () => {
-      showConfirm('Remover a imagem de fundo da primeira tela?', async confirmed => {
-        if (!confirmed) return;
-        clearWelcomeImageBtn.disabled = true;
-        try {
-          await callServer('clearWelcomeImage', adminToken);
-          setWelcomeBackground('');
-          welcomeImageInput.value = '';
-          showAlert('Imagem removida. A tela inicial usará o fundo padrão.');
-        } catch (error) {
-          showAlert(error.message);
-        } finally {
-          clearWelcomeImageBtn.disabled = false;
+    welcomeCarouselNext.addEventListener('click', () => {
+      showWelcomeSlide(currentWelcomeImageIndex + 1);
+      startWelcomeCarouselTimer();
+    });
+
+    welcomeCarouselToggle.addEventListener('click', () => {
+      welcomeCarouselPaused = !welcomeCarouselPaused;
+      startWelcomeCarouselTimer();
+    });
+
+    addWelcomeImagesBtn.addEventListener('click', async () => {
+      const files = Array.from(welcomeImageInput.files || []);
+      if (!files.length) {
+        showAlert('Escolha uma ou mais fotos para adicionar ao carrossel.');
+        return;
+      }
+      if (welcomeImages.length + files.length > MAX_WELCOME_IMAGES) {
+        showAlert(`O carrossel aceita até ${MAX_WELCOME_IMAGES} fotos. Remova alguma antes de adicionar mais.`);
+        welcomeImageInput.value = '';
+        return;
+      }
+      const oversizedFile = files.find(file => file.size > 2 * 1024 * 1024);
+      if (oversizedFile) {
+        showAlert(`A foto "${oversizedFile.name}" ultrapassa o limite de 2 MB.`);
+        welcomeImageInput.value = '';
+        return;
+      }
+
+      addWelcomeImagesBtn.disabled = true;
+      let addedCount = 0;
+      try {
+        for (const file of files) {
+          const dataUrl = await readFileAsDataUrl(file);
+          welcomeImages = await callServer('addWelcomeImage', adminToken, dataUrl, file.name);
+          addedCount++;
+          renderWelcomeCarousel();
+          renderWelcomeImageAdminList();
         }
-      });
+        welcomeImageInput.value = '';
+        showAlert(`${addedCount} ${addedCount === 1 ? 'foto adicionada' : 'fotos adicionadas'} ao carrossel.`);
+      } catch (error) {
+        welcomeImageInput.value = '';
+        const partialMessage = addedCount
+          ? `${addedCount} ${addedCount === 1 ? 'foto foi adicionada' : 'fotos foram adicionadas'}. `
+          : '';
+        showAlert(partialMessage + error.message);
+      } finally {
+        addWelcomeImagesBtn.disabled = welcomeImages.length >= MAX_WELCOME_IMAGES;
+      }
     });
 
     qrCodeInput.addEventListener('change', (e) => {
@@ -811,6 +1215,10 @@
 
     function renderGiftList() {
       giftList.innerHTML = '';
+      const reservedGifts = gifts.filter(gift => gift.paid).length;
+      adminGiftTotal.textContent = String(gifts.length);
+      adminGiftAvailable.textContent = String(gifts.length - reservedGifts);
+      adminGiftReserved.textContent = String(reservedGifts);
       categoryFilter.querySelectorAll('input[type="checkbox"]:not([value="all"])').forEach(cb => {
         const count = gifts.filter(gift => gift.category === cb.value).length;
         const label = cb.closest('label');
@@ -854,8 +1262,8 @@
           const div = document.createElement('div');
           div.className = 'grid-item bg-white rounded-lg shadow-md p-4 text-center relative';
           div.innerHTML = `
-            <button class="deleteBtn absolute top-2 left-2 w-6 h-6 bg-red-600 text-white rounded-full flex items-center justify-center hover:bg-red-700 transition" data-id="${gift.id}">X</button>
-            ${gift.image ? `<img src="${escapeHtml(gift.image)}" class="w-full h-32 object-cover rounded-md mb-2" alt="${escapeHtml(gift.name)}">` : ''}
+            <button class="deleteBtn admin-delete-button absolute top-2 left-2 w-7 h-7 rounded-full flex items-center justify-center transition" data-id="${gift.id}" aria-label="Excluir presente">×</button>
+            ${gift.image ? `<img src="${escapeHtml(gift.image)}" class="w-full h-36 object-cover rounded-xl mb-3" alt="${escapeHtml(gift.name)}">` : ''}
             <div contenteditable="false" class="font-medium mb-1" data-field="name">${escapeHtml(gift.name)}</div>
             <select class="w-full p-1 border rounded-md mb-1 hidden" data-field="category">
               <option value="${escapeHtml(gift.category || '')}" selected>${escapeHtml(gift.category || 'Selecione uma categoria')}</option>
@@ -874,10 +1282,10 @@
             <input type="url" class="w-full p-1 border rounded-md mb-1 hidden" data-field="paymentLink" value="${escapeHtml(gift.paymentLink || '')}" placeholder="Link de pagamento">
             <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="editPhotoInput hidden" data-id="${gift.id}">
             ${gift.paid ? `<p class="text-green-600">Pago por: ${escapeHtml(gift.paidBy)}</p>` : ''}
-            <div class="flex justify-center gap-2 mt-2">
-              <button class="editBtn fuchsia-bg text-white py-1 px-2 rounded-md fuchsia-hover transition">Editar</button>
-              <button class="saveBtn hidden fuchsia-bg text-white py-1 px-2 rounded-md fuchsia-hover transition">Salvar</button>
-              <button class="editPhotoBtn fuchsia-bg text-white py-1 px-2 rounded-md fuchsia-hover transition">Alterar Foto</button>
+            <div class="admin-gift-actions flex justify-center gap-2 mt-3">
+              <button class="editBtn fuchsia-bg text-white py-2 px-4 rounded-full transition">Editar</button>
+              <button class="saveBtn hidden fuchsia-bg text-white py-2 px-4 rounded-full transition">Salvar</button>
+              <button class="editPhotoBtn admin-secondary-button py-2 px-4 rounded-full transition">Alterar foto</button>
             </div>
           `;
           giftList.appendChild(div);
@@ -1018,7 +1426,7 @@
 
     // Initial render
     setupEventListeners();
-    refreshPublicData();
+    refreshPublicData().then(attemptRememberedAdminLogin);
   </script>
 </body>
 </html>
