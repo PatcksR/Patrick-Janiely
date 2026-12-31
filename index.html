@@ -125,6 +125,24 @@
       color: #6f174e;
     }
     .admin-secondary-button:hover { background: #f0e7ed; }
+    .admin-gift-filter {
+      padding: 0.45rem 0.85rem;
+      border: 1px solid #eadfe6;
+      border-radius: 9999px;
+      background: #f8f3f6;
+      color: #6f174e;
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+    .admin-gift-filter.is-active {
+      border-color: #6f174e;
+      background: #6f174e;
+      color: white;
+    }
+    .admin-gift-filter:focus-visible {
+      outline: 3px solid rgba(199, 21, 133, 0.3);
+      outline-offset: 2px;
+    }
     .admin-delete-button {
       border: 1px solid #fee2e2;
       background: #fff1f2;
@@ -522,6 +540,12 @@
           <!-- Gift List Section -->
           <section class="bg-white rounded-lg shadow-md p-6">
             <h3 class="text-xl font-semibold mb-4">Lista de Presentes</h3>
+            <div id="adminGiftFilters" class="hidden flex flex-wrap gap-2 mb-4" role="group" aria-label="Filtrar presentes por status">
+              <button type="button" class="admin-gift-filter is-active" data-status-filter="all" aria-pressed="true">Todos</button>
+              <button type="button" class="admin-gift-filter" data-status-filter="available" aria-pressed="false">Disponíveis</button>
+              <button type="button" class="admin-gift-filter" data-status-filter="reserved" aria-pressed="false">Reservados</button>
+              <button type="button" class="admin-gift-filter" data-status-filter="paid" aria-pressed="false">Pagos</button>
+            </div>
             <div id="giftList" class="space-y-6"></div>
           </section>
         </div>
@@ -573,6 +597,14 @@
           <p id="paymentPixKey" class="break-all font-semibold text-gray-800"></p>
           <button id="copyPixKeyBtn" type="button" class="mt-3 fuchsia-bg text-white py-2 px-4 rounded-md fuchsia-hover transition">Copiar chave Pix</button>
         </section>
+        <section id="paymentResultActions" class="hidden mt-5 border-t border-gray-200 pt-4">
+          <p class="text-sm text-gray-600 text-center mb-3">Depois de tentar o pagamento, informe o resultado para atualizar a reserva.</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button id="paymentCompletedBtn" type="button" class="fuchsia-bg text-white py-2 px-3 rounded-lg fuchsia-hover transition">Realizei o pagamento</button>
+            <button id="paymentNotCompletedBtn" type="button" class="admin-secondary-button py-2 px-3 rounded-lg transition">Não realizei</button>
+          </div>
+        </section>
+        <p id="paymentResultMessage" class="hidden mt-5 rounded-xl bg-green-50 p-4 text-center text-sm text-green-800" role="status" aria-live="polite"></p>
         <p class="text-xs text-gray-500 text-center mt-4">O presente continua reservado até a conferência do pagamento.</p>
       </div>
     </div>
@@ -691,6 +723,9 @@
     let isAdmin = false;
     let currentGiftId = null;
     let isSubmittingReservation = false;
+    let currentReservedGiftId = null;
+    let currentReservationToken = '';
+    let adminGiftStatusFilter = 'all';
 
     // DOM Elements
     const authScreen = document.getElementById('authScreen');
@@ -748,6 +783,7 @@
     const addGiftBtn = document.getElementById('addGiftBtn');
     const giftList = document.getElementById('giftList');
     const categoryFilter = document.getElementById('categoryFilter');
+    const adminGiftFilters = document.getElementById('adminGiftFilters');
     const presentModal = document.getElementById('presentModal');
     const presentGiftSummary = document.getElementById('presentGiftSummary');
     const payerNameInput = document.getElementById('payerName');
@@ -762,6 +798,10 @@
     const paymentPixQr = document.getElementById('paymentPixQr');
     const paymentPixKey = document.getElementById('paymentPixKey');
     const copyPixKeyBtn = document.getElementById('copyPixKeyBtn');
+    const paymentResultActions = document.getElementById('paymentResultActions');
+    const paymentCompletedBtn = document.getElementById('paymentCompletedBtn');
+    const paymentNotCompletedBtn = document.getElementById('paymentNotCompletedBtn');
+    const paymentResultMessage = document.getElementById('paymentResultMessage');
     const closePaymentOptionsBtn = document.getElementById('closePaymentOptionsBtn');
     const customAlert = document.getElementById('customAlert');
     const alertMessage = document.getElementById('alertMessage');
@@ -781,6 +821,11 @@
       mainScreen.classList.toggle('admin-mode', enabled);
       adminPanelBadge.classList.toggle('hidden', !enabled);
       adminSummary.classList.toggle('hidden', !enabled);
+      adminGiftFilters.classList.toggle('hidden', !enabled);
+      if (!enabled) {
+        adminGiftStatusFilter = 'all';
+        updateAdminGiftFilterButtons();
+      }
       backToAuthFromMainBtn.textContent = enabled ? 'Sair do painel' : 'Voltar';
     }
 
@@ -826,13 +871,18 @@
       customAlert.style.display = 'block';
     }
 
-    function openPaymentOptions(paymentLink) {
+    function openPaymentOptions(paymentLink, giftId, reservationToken) {
       currentPaymentLink = paymentLink && isSafePaymentLink(paymentLink) ? paymentLink : '';
+      currentReservedGiftId = giftId;
+      currentReservationToken = reservationToken || '';
       reservationMessageDisplay.textContent = reservationMessage || DEFAULT_RESERVATION_MESSAGE;
       paymentPixKey.textContent = pixKey || 'Chave Pix não configurada.';
       paymentPixQr.src = qrCode || '';
       paymentPixQr.classList.toggle('hidden', !qrCode);
       pixPaymentDetails.classList.add('hidden');
+      paymentResultActions.classList.add('hidden');
+      paymentResultMessage.classList.add('hidden');
+      paymentResultMessage.textContent = '';
 
       if (currentPaymentLink) {
         payCardBtn.href = currentPaymentLink;
@@ -847,6 +897,14 @@
       }
 
       paymentOptionsModal.style.display = 'block';
+    }
+
+    function updateAdminGiftFilterButtons() {
+      adminGiftFilters.querySelectorAll('[data-status-filter]').forEach(button => {
+        const active = button.dataset.statusFilter === adminGiftStatusFilter;
+        button.classList.toggle('is-active', active);
+        button.setAttribute('aria-pressed', String(active));
+      });
     }
 
     function updateProceedButton() {
@@ -1283,13 +1341,71 @@
 
     payPixBtn.addEventListener('click', () => {
       pixPaymentDetails.classList.remove('hidden');
+      paymentResultActions.classList.remove('hidden');
     });
 
     payCardBtn.addEventListener('click', event => {
       if (!currentPaymentLink) {
         event.preventDefault();
         showAlert('O link de pagamento com cartão ainda não foi configurado para este presente.');
+        return;
       }
+      paymentResultActions.classList.remove('hidden');
+    });
+
+    paymentCompletedBtn.addEventListener('click', () => {
+      if (!currentReservedGiftId || !currentReservationToken) {
+        showAlert('Não foi possível validar esta reserva. Atualize a página ou fale com os noivos.');
+        return;
+      }
+      paymentCompletedBtn.disabled = true;
+      callServer('reportGuestPayment', currentReservedGiftId, currentReservationToken)
+        .then(updatedGift => {
+          gifts = gifts.map(gift => gift.id === updatedGift.id ? normalizeGift(updatedGift) : gift);
+          renderGiftList();
+          paymentResultActions.classList.add('hidden');
+          paymentResultMessage.textContent = 'Muito obrigado pelo carinho! Recebemos sua confirmação e vamos conferir o pagamento. Assim que estiver tudo certo, confirmaremos o presente. Com carinho, Patrick e Janiely.';
+          paymentResultMessage.classList.remove('hidden');
+          currentReservationToken = '';
+        })
+        .catch(error => {
+          showAlert(error.message);
+          refreshPublicData();
+        })
+        .finally(() => {
+          paymentCompletedBtn.disabled = false;
+        });
+    });
+
+    paymentNotCompletedBtn.addEventListener('click', () => {
+      if (!currentReservedGiftId || !currentReservationToken) {
+        showAlert('Não foi possível validar esta reserva. Atualize a página ou fale com os noivos.');
+        return;
+      }
+      showConfirm(
+        'Tem certeza de que não pagou e não há pagamento em processamento? A reserva será cancelada agora e o presente ficará disponível para outros convidados.',
+        confirmed => {
+          if (!confirmed) return;
+          paymentNotCompletedBtn.disabled = true;
+          callServer('cancelGuestReservation', currentReservedGiftId, currentReservationToken)
+            .then(updatedGift => {
+              gifts = gifts.map(gift => gift.id === updatedGift.id ? normalizeGift(updatedGift) : gift);
+              renderGiftList();
+              paymentOptionsModal.style.display = 'none';
+              currentPaymentLink = '';
+              currentReservedGiftId = null;
+              currentReservationToken = '';
+              showAlert('A reserva foi cancelada e o presente está disponível novamente. Se abriu o checkout, não conclua o pagamento.');
+            })
+            .catch(error => {
+              showAlert(error.message);
+              refreshPublicData();
+            })
+            .finally(() => {
+              paymentNotCompletedBtn.disabled = false;
+            });
+        }
+      );
     });
 
     copyPixKeyBtn.addEventListener('click', async () => {
@@ -1309,6 +1425,8 @@
     closePaymentOptionsBtn.addEventListener('click', () => {
       paymentOptionsModal.style.display = 'none';
       currentPaymentLink = '';
+      currentReservedGiftId = null;
+      currentReservationToken = '';
     });
 
     saveCountdownBtn.addEventListener('click', async () => {
@@ -1460,7 +1578,18 @@
         if (label) label.lastChild.textContent = ` ${cb.value} (${count})`;
       });
       const activeCategories = Array.from(categoryFilter.querySelectorAll('input[type="checkbox"]:checked')).map(cb => cb.value);
-      const filteredGifts = activeCategories.includes('all') || activeCategories.length === 0 ? gifts : gifts.filter(g => activeCategories.includes(g.category));
+      const categoryFilteredGifts = activeCategories.includes('all') || activeCategories.length === 0
+        ? gifts
+        : gifts.filter(gift => activeCategories.includes(gift.category));
+      const filteredGifts = !isAdmin || adminGiftStatusFilter === 'all'
+        ? categoryFilteredGifts
+        : categoryFilteredGifts.filter(gift => {
+          if (adminGiftStatusFilter === 'available') return !gift.reserved;
+          if (adminGiftStatusFilter === 'reserved') return gift.reserved && !gift.paymentConfirmed;
+          if (adminGiftStatusFilter === 'paid') return gift.reserved && gift.paymentConfirmed;
+          return true;
+        });
+      updateAdminGiftFilterButtons();
 
       if (!isAdmin) {
         const categories = [...new Set(filteredGifts.map(g => g.category).filter(c => c))];
@@ -1479,7 +1608,7 @@
                 ${gift.image ? `<img src="${escapeHtml(gift.image)}" class="w-full h-32 object-cover rounded-md mb-2" alt="${escapeHtml(gift.name)}">` : ''}
                 <div class="font-medium mb-1">${escapeHtml(gift.name)}</div>
                 <div class="text-lg font-semibold mb-2">R$${gift.price.toFixed(2)}</div>
-                ${gift.reserved ? `<p class="text-gray-600">Reservado por: ${escapeHtml(gift.reservedBy.split(' ')[0])}</p><p class="${gift.paymentConfirmed ? 'text-green-600' : 'text-amber-700'}">${gift.paymentConfirmed ? 'Pagamento confirmado' : 'Aguardando confirmação do pagamento'}</p>` : ''}
+                ${gift.reserved ? `<p class="text-gray-600">Reservado por: ${escapeHtml(gift.reservedBy.split(' ')[0])}</p><p class="${gift.paymentConfirmed ? 'text-green-600' : 'text-amber-700'}">${gift.paymentConfirmed ? 'Pagamento confirmado' : gift.paymentReported ? 'Pagamento informado; aguardando verificação' : 'Aguardando pagamento'}</p>` : ''}
                 <div class="flex justify-center gap-2 mt-2">
                   <button class="presentBtn fuchsia-bg text-white py-1 px-2 rounded-md fuchsia-hover transition ${gift.reserved ? 'opacity-50 cursor-not-allowed' : ''}" ${gift.reserved ? 'disabled' : ''} data-id="${gift.id}">
                     ${gift.reserved ? 'Presente Reservado' : 'Presentear'}
@@ -1516,7 +1645,7 @@
             <div contenteditable="false" class="text-lg font-semibold mb-2" data-field="price">R$${gift.price.toFixed(2)}</div>
             <input type="url" class="w-full p-1 border rounded-md mb-1 hidden" data-field="paymentLink" value="${escapeHtml(gift.paymentLink || '')}" placeholder="Link do Mercado Pago">
             <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="editPhotoInput hidden" data-id="${gift.id}">
-            ${gift.reserved ? `<p class="text-gray-700">Reservado por: ${escapeHtml(gift.reservedBy)}</p><p class="${gift.paymentConfirmed ? 'text-green-600' : 'text-amber-700'}">${gift.paymentConfirmed ? 'Pagamento confirmado' : 'Aguardando confirmação do pagamento'}</p>` : ''}
+            ${gift.reserved ? `<p class="text-gray-700">Reservado por: ${escapeHtml(gift.reservedBy)}</p><p class="${gift.paymentConfirmed ? 'text-green-600' : 'text-amber-700'}">${gift.paymentConfirmed ? 'Pagamento confirmado' : gift.paymentReported ? 'Convidado informou o pagamento; aguardando verificação' : 'Aguardando retorno do convidado'}</p>` : ''}
             <div class="admin-gift-actions flex flex-wrap justify-center gap-2 mt-3">
               ${gift.reserved && !gift.paymentConfirmed ? `<button class="paymentStatusBtn fuchsia-bg text-white py-2 px-4 rounded-full transition" data-id="${gift.id}" data-confirmed="true">Confirmar pagamento</button><button class="releaseReservationBtn admin-secondary-button py-2 px-4 rounded-full transition" data-id="${gift.id}">Liberar reserva</button>` : ''}
               ${gift.reserved && gift.paymentConfirmed ? `<button class="paymentStatusBtn admin-secondary-button py-2 px-4 rounded-full transition" data-id="${gift.id}" data-confirmed="false">Desfazer confirmação</button>` : ''}
@@ -1683,7 +1812,7 @@
             payerNameInput.value = '';
             currentGiftId = null;
             renderGiftList();
-            openPaymentOptions(result.paymentLink);
+            openPaymentOptions(result.paymentLink, reservedGiftId, result.reservationToken);
           })
           .catch(error => {
             showAlert(error.message);
@@ -1716,6 +1845,14 @@
           }
           renderGiftList();
         });
+      });
+
+      adminGiftFilters.addEventListener('click', event => {
+        const button = event.target.closest('button[data-status-filter]');
+        if (!button) return;
+        adminGiftStatusFilter = button.dataset.statusFilter;
+        updateAdminGiftFilterButtons();
+        renderGiftList();
       });
     }
 
