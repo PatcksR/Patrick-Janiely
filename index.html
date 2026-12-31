@@ -372,6 +372,427 @@
       .payment-option { transition: none; }
       .payment-option:hover { transform: none; }
     }
+    #mainScreen:not(.admin-mode) {
+      background: #f6f1eb;
+      color: #342d2c;
+    }
+    #mainScreen:not(.admin-mode) > header {
+      position: relative;
+      overflow: hidden;
+      padding: 2.5rem 1rem 2.75rem;
+      background:
+        radial-gradient(circle at 82% 18%, rgba(220, 187, 157, 0.18), transparent 25%),
+        linear-gradient(128deg, #362733 0%, #593b4b 52%, #775466 100%);
+      box-shadow: 0 18px 42px rgba(55, 37, 48, 0.17);
+    }
+    #mainScreen:not(.admin-mode) > header::after {
+      position: absolute;
+      top: -13rem;
+      right: 7%;
+      width: 25rem;
+      height: 25rem;
+      border: 1px solid rgba(241, 220, 199, 0.15);
+      border-radius: 50%;
+      box-shadow: 0 0 0 2rem rgba(241, 220, 199, 0.025), 0 0 0 4rem rgba(241, 220, 199, 0.02);
+      content: '';
+      pointer-events: none;
+    }
+    #mainScreen:not(.admin-mode) > header > * {
+      position: relative;
+      z-index: 1;
+    }
+    .guest-public-eyebrow {
+      margin-bottom: 0.7rem;
+      color: #e8cdb5;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.28em;
+    }
+    .admin-filter-title { display: none; }
+    #mainScreen.admin-mode .guest-public-eyebrow,
+    #mainScreen.admin-mode .guest-filter-eyebrow,
+    #mainScreen.admin-mode .guest-filter-title,
+    #mainScreen.admin-mode .guest-filter-description,
+    #mainScreen.admin-mode .guest-section-subtitle { display: none; }
+    #mainScreen.admin-mode .admin-filter-title { display: block; }
+    #mainScreen.admin-mode #categoryFilter > label + label { margin-top: 0.5rem; }
+    #mainScreen.admin-mode .category-filter-count { margin-left: 0.25rem; }
+    #mainScreen:not(.admin-mode) > header h1 {
+      color: #e8cdb5;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+    }
+    #mainScreen:not(.admin-mode) > header h2 {
+      margin-top: 0.55rem;
+      color: #fffaf5;
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: clamp(2.6rem, 6vw, 4.2rem);
+      font-weight: 400;
+      letter-spacing: -0.045em;
+      line-height: 1.05;
+    }
+    #mainScreen:not(.admin-mode) main {
+      max-width: 1440px;
+      padding-top: 2rem;
+      padding-bottom: 3rem;
+    }
+    #mainScreen:not(.admin-mode) main > .flex {
+      display: grid;
+      grid-template-columns: minmax(225px, 275px) minmax(0, 1fr);
+      align-items: start;
+      gap: 1.5rem;
+    }
+    #mainScreen:not(.admin-mode) main > .flex > aside,
+    #mainScreen:not(.admin-mode) main > .flex > div {
+      width: auto;
+    }
+    #mainScreen:not(.admin-mode) .guest-category-panel {
+      position: sticky;
+      top: 1rem;
+      z-index: 20;
+      align-self: start;
+      max-height: calc(100vh - 2rem);
+      overflow-y: auto;
+      border: 1px solid rgba(163, 132, 111, 0.18);
+      border-radius: 1.3rem;
+      background: rgba(255, 253, 250, 0.9);
+      box-shadow: 0 16px 40px rgba(72, 53, 47, 0.08);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      scrollbar-width: thin;
+    }
+    #mainScreen:not(.admin-mode) .guest-filter-heading {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+      margin-bottom: 0.45rem;
+    }
+    #mainScreen:not(.admin-mode) .guest-filter-eyebrow {
+      margin-bottom: 0.25rem;
+      color: #a17b5d;
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+    #mainScreen:not(.admin-mode) .guest-filter-title {
+      color: #3d3035;
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 1.35rem;
+      font-weight: 400;
+      line-height: 1.2;
+    }
+    #mainScreen:not(.admin-mode) .guest-filter-description {
+      margin-bottom: 1rem;
+      color: #84766f;
+      font-size: 0.78rem;
+      line-height: 1.5;
+    }
+    #mainScreen:not(.admin-mode) .guest-category-chips {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+    #mainScreen:not(.admin-mode) .guest-filter-chip {
+      position: relative;
+      display: flex;
+      min-height: 2.55rem;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 0.45rem 0.55rem 0.45rem 0.75rem;
+      border: 1px solid transparent;
+      border-radius: 0.8rem;
+      color: #61544f;
+      cursor: pointer;
+      font-size: 0.82rem;
+      line-height: 1.25;
+      transition: background 180ms ease, border-color 180ms ease, color 180ms ease, transform 180ms ease;
+    }
+    #mainScreen:not(.admin-mode) .guest-filter-chip:hover {
+      transform: translateX(2px);
+      border-color: #e9ded3;
+      background: #f8f2ec;
+    }
+    #mainScreen:not(.admin-mode) .guest-filter-chip input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+    }
+    #mainScreen:not(.admin-mode) .guest-filter-chip:has(input:checked) {
+      border-color: #654657;
+      background: linear-gradient(110deg, #553b4b, #735366);
+      color: #fffaf6;
+      box-shadow: 0 5px 14px rgba(76, 52, 67, 0.16);
+    }
+    #mainScreen:not(.admin-mode) .guest-filter-chip:has(input:focus-visible) {
+      outline: 3px solid rgba(161, 123, 93, 0.35);
+      outline-offset: 2px;
+    }
+    #mainScreen:not(.admin-mode) .guest-filter-chip:has(input:checked):hover { background: linear-gradient(110deg, #49313f, #63475a); }
+    #mainScreen:not(.admin-mode) .category-filter-name { flex: 1; }
+    #mainScreen:not(.admin-mode) .category-filter-count {
+      display: inline-flex;
+      min-width: 1.55rem;
+      height: 1.55rem;
+      align-items: center;
+      justify-content: center;
+      padding: 0 0.35rem;
+      border-radius: 999px;
+      background: #f1e8df;
+      color: #856d5d;
+      font-size: 0.68rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    #mainScreen:not(.admin-mode) .guest-filter-chip:has(input:checked) .category-filter-count {
+      background: rgba(255, 250, 246, 0.16);
+      color: #fffaf6;
+    }
+    #mainScreen.admin-mode .category-filter-count::before { content: '('; }
+    #mainScreen.admin-mode .category-filter-count::after { content: ')'; }
+    #mainScreen:not(.admin-mode) #pixSection,
+    #mainScreen:not(.admin-mode) .guest-gift-list-section {
+      border: 1px solid rgba(163, 132, 111, 0.17);
+      border-radius: 1.35rem;
+      background: rgba(255, 253, 250, 0.94);
+      box-shadow: 0 14px 36px rgba(72, 53, 47, 0.07);
+    }
+    #mainScreen:not(.admin-mode) #pixSection h3,
+    #mainScreen:not(.admin-mode) .guest-gift-list-section > h3 {
+      color: #483540;
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 1.55rem;
+      font-weight: 400;
+      letter-spacing: -0.02em;
+    }
+    #mainScreen:not(.admin-mode) #pixKey {
+      display: table;
+      margin: 0 auto;
+      padding: 0.55rem 1rem;
+      border: 1px solid #e8ddd2;
+      border-radius: 999px;
+      background: #f8f3ee;
+      color: #644958;
+      font-size: 0.98rem;
+      letter-spacing: 0.04em;
+    }
+    #mainScreen:not(.admin-mode) #backToAuthFromMainBtn {
+      border: 1px solid #e7d9cd;
+      border-radius: 999px;
+      background: rgba(255, 253, 250, 0.9);
+      box-shadow: 0 5px 15px rgba(72, 53, 47, 0.06);
+      color: #604b59;
+    }
+    #mainScreen:not(.admin-mode) #backToAuthFromMainBtn:hover {
+      background: #fffdfa;
+      box-shadow: 0 8px 18px rgba(72, 53, 47, 0.1);
+    }
+    #mainScreen:not(.admin-mode) #pixSection > div:has(#qrCode.hidden) { display: none; }
+    #mainScreen:not(.admin-mode) #qrCode {
+      max-height: 12rem;
+      border: 1px solid #eee4da;
+      border-radius: 1rem;
+      padding: 0.5rem;
+      background: white;
+    }
+    #mainScreen:not(.admin-mode) .guest-section-subtitle {
+      margin: -0.65rem 0 1.4rem;
+      color: #85766f;
+      font-size: 0.88rem;
+      line-height: 1.6;
+    }
+    .guest-category-section { margin-bottom: 2rem; }
+    .guest-category-heading {
+      display: flex;
+      align-items: baseline;
+      gap: 0.7rem;
+      margin-bottom: 1rem;
+      padding: 0 0.15rem 0.75rem;
+      border-bottom: 1px solid #e7ddd3;
+    }
+    .guest-category-heading h4 {
+      color: #513c48;
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 1.6rem;
+      font-weight: 400;
+      line-height: 1.15;
+    }
+    .guest-category-total {
+      color: #a17b5d;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .guest-gift-grid { gap: 1rem; }
+    .guest-gift-card {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      padding: 0;
+      border: 1px solid #e9dfd5;
+      border-radius: 1.2rem;
+      background: #fffdfa;
+      box-shadow: 0 8px 24px rgba(72, 53, 47, 0.06);
+      text-align: left;
+      transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease;
+    }
+    .guest-gift-card:hover {
+      transform: translateY(-4px);
+      border-color: #d8c6b5;
+      box-shadow: 0 17px 34px rgba(72, 53, 47, 0.12);
+    }
+    .guest-gift-image,
+    .guest-gift-placeholder {
+      display: grid;
+      width: 100%;
+      height: 12.5rem;
+      flex: 0 0 auto;
+      place-items: center;
+      margin: 0;
+      object-fit: cover;
+    }
+    .guest-gift-image { background: #eee5dc; }
+    .guest-gift-placeholder {
+      background: linear-gradient(145deg, #f1e8df, #e8d9cc);
+      color: #a17b5d;
+    }
+    .guest-gift-placeholder svg { width: 3rem; height: 3rem; opacity: 0.8; }
+    .guest-gift-copy {
+      display: flex;
+      min-height: 9.5rem;
+      flex: 1;
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 1.05rem 1.1rem 1.15rem;
+    }
+    .guest-gift-title {
+      margin-bottom: 0.35rem;
+      color: #3c3034;
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 1.2rem;
+      line-height: 1.25;
+    }
+    .guest-gift-price {
+      margin-bottom: 0.8rem;
+      color: #785b48;
+      font-size: 1.05rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .guest-gift-status {
+      width: 100%;
+      margin: 0 0 0.8rem;
+      padding: 0.6rem 0.7rem;
+      border: 1px solid #efe1d0;
+      border-radius: 0.7rem;
+      background: #fbf5eb;
+      color: #7a634f;
+      font-size: 0.75rem;
+      line-height: 1.45;
+    }
+    .guest-gift-status.is-confirmed {
+      border-color: #d9e8dd;
+      background: #f1f8f2;
+      color: #426a4e;
+    }
+    .guest-present-button {
+      display: inline-flex;
+      min-height: 2.65rem;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      margin-top: auto;
+      padding: 0.65rem 1rem;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      background: linear-gradient(120deg, #624454, #8a6276);
+      box-shadow: 0 7px 16px rgba(76, 52, 67, 0.16);
+      color: #fffaf6;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      transition: transform 180ms ease, box-shadow 180ms ease, background 180ms ease;
+    }
+    .guest-present-button:not(:disabled):hover {
+      transform: translateY(-2px);
+      background: linear-gradient(120deg, #503747, #765265);
+      box-shadow: 0 10px 20px rgba(76, 52, 67, 0.22);
+    }
+    .guest-present-button:focus-visible {
+      outline: 3px solid rgba(161, 123, 93, 0.4);
+      outline-offset: 3px;
+    }
+    .guest-present-button:disabled {
+      border-color: #e6ddd6;
+      background: #eee8e2;
+      box-shadow: none;
+      color: #857a74;
+      cursor: not-allowed;
+    }
+    .guest-empty-state {
+      padding: 3rem 1.5rem;
+      border: 1px dashed #d9c9bb;
+      border-radius: 1rem;
+      background: #fbf7f2;
+      color: #76675f;
+      text-align: center;
+    }
+    #mainScreen:not(.admin-mode) > footer {
+      background: #3d2c38;
+      color: #e9d8ca;
+      letter-spacing: 0.03em;
+    }
+    @media (max-width: 767px) {
+      #mainScreen:not(.admin-mode) > header { padding: 2rem 1rem 2.2rem; }
+      #mainScreen:not(.admin-mode) main { padding: 1rem 0.85rem 2rem; }
+      #mainScreen:not(.admin-mode) main > .flex {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1rem;
+      }
+      #mainScreen:not(.admin-mode) .guest-category-panel {
+        top: 0.35rem;
+        max-height: none;
+        padding: 0.8rem 0.85rem;
+        border-radius: 1rem;
+      }
+      #mainScreen:not(.admin-mode) .guest-filter-heading { margin-bottom: 0.3rem; }
+      .guest-filter-eyebrow,
+      .guest-filter-description { display: none; }
+      #mainScreen:not(.admin-mode) .guest-filter-title { font-size: 1.2rem; }
+      #mainScreen:not(.admin-mode) .guest-category-chips {
+        flex-direction: row;
+        gap: 0.45rem;
+        overflow-x: auto;
+        padding: 0.25rem 0.1rem 0.4rem;
+        scrollbar-width: thin;
+      }
+      #mainScreen:not(.admin-mode) .guest-filter-chip {
+        min-height: 2.35rem;
+        flex: 0 0 auto;
+        gap: 0.45rem;
+        padding: 0.35rem 0.55rem 0.35rem 0.7rem;
+        font-size: 0.76rem;
+        white-space: nowrap;
+      }
+      #mainScreen:not(.admin-mode) .guest-filter-chip:hover { transform: none; }
+      #mainScreen:not(.admin-mode) .category-filter-count { min-width: 1.4rem; height: 1.4rem; }
+      #mainScreen:not(.admin-mode) #pixSection,
+      #mainScreen:not(.admin-mode) .guest-gift-list-section { padding: 1.15rem; }
+      .guest-gift-image,
+      .guest-gift-placeholder { height: 11rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #mainScreen:not(.admin-mode) .guest-filter-chip,
+      .guest-gift-card,
+      .guest-present-button { transition: none; }
+      #mainScreen:not(.admin-mode) .guest-filter-chip:hover,
+      .guest-gift-card:hover,
+      .guest-present-button:not(:disabled):hover { transform: none; }
+    }
   </style>
 </head>
 <body class="font-sans">
@@ -428,6 +849,7 @@
   <div id="mainScreen" class="min-h-screen flex flex-col hidden">
     <header class="fuchsia-bg text-white text-center py-6">
       <p id="adminPanelBadge" class="hidden">PAINEL ADMINISTRATIVO</p>
+      <p class="guest-public-eyebrow">NOSSO CASAMENTO</p>
       <h1 class="text-3xl md:text-4xl font-bold">Lista de Presentes</h1>
       <h2 class="text-2xl md:text-3xl mt-2">Patrick & Janiely</h2>
     </header>
@@ -446,21 +868,27 @@
       </div>
 
       <div class="flex flex-col md:flex-row gap-6">
-        <!-- Categories (Left Sidebar) -->
-        <aside class="w-full md:w-1/4 bg-white rounded-lg shadow-md p-4">
-          <h3 class="text-xl font-semibold mb-4">Filtro por Categoria</h3>
-          <div class="space-y-2" id="categoryFilter">
-            <label class="flex items-center"><input type="checkbox" class="mr-2" value="all"> Todas</label>
-            <label class="flex items-center"><input type="checkbox" class="mr-2" value="Cama, mesa e banho"> Cama, mesa e banho (0)</label>
-            <label class="flex items-center"><input type="checkbox" class="mr-2" value="Contribuição"> Contribuição (0)</label>
-            <label class="flex items-center"><input type="checkbox" class="mr-2" value="Cozinha"> Cozinha (0)</label>
-            <label class="flex items-center"><input type="checkbox" class="mr-2" value="Decoração"> Decoração (0)</label>
-            <label class="flex items-center"><input type="checkbox" class="mr-2" value="Diversão"> Diversão (0)</label>
-            <label class="flex items-center"><input type="checkbox" class="mr-2" value="Eletrodomésticos"> Eletrodomésticos (0)</label>
-            <label class="flex items-center"><input type="checkbox" class="mr-2" value="Eletrônicos"> Eletrônicos (0)</label>
-            <label class="flex items-center"><input type="checkbox" class="mr-2" value="Lua de mel e experiências"> Lua de mel e experiências (0)</label>
-            <label class="flex items-center"><input type="checkbox" class="mr-2" value="Móveis"> Móveis (0)</label>
-            <label class="flex items-center"><input type="checkbox" class="mr-2" value="Outros"> Outros (0)</label>
+        <aside class="guest-category-panel w-full md:w-1/4 bg-white rounded-lg shadow-md p-4">
+          <div class="guest-filter-heading">
+            <div>
+              <p class="guest-filter-eyebrow">Encontre algo especial</p>
+              <h3 class="guest-filter-title">Escolha uma categoria</h3>
+              <h3 class="admin-filter-title text-xl font-semibold mb-4">Filtro por Categoria</h3>
+            </div>
+          </div>
+          <p class="guest-filter-description">Presentes pensados com carinho para o nosso novo capítulo.</p>
+          <div class="guest-category-chips" id="categoryFilter" role="group" aria-label="Filtrar presentes por categoria">
+            <label class="guest-filter-chip flex items-center"><input type="checkbox" value="all" checked><span class="category-filter-name">Todas</span><span class="category-filter-count">0</span></label>
+            <label class="guest-filter-chip flex items-center"><input type="checkbox" value="Cama, mesa e banho"><span class="category-filter-name">Cama, mesa e banho</span><span class="category-filter-count">0</span></label>
+            <label class="guest-filter-chip flex items-center"><input type="checkbox" value="Contribuição"><span class="category-filter-name">Contribuição</span><span class="category-filter-count">0</span></label>
+            <label class="guest-filter-chip flex items-center"><input type="checkbox" value="Cozinha"><span class="category-filter-name">Cozinha</span><span class="category-filter-count">0</span></label>
+            <label class="guest-filter-chip flex items-center"><input type="checkbox" value="Decoração"><span class="category-filter-name">Decoração</span><span class="category-filter-count">0</span></label>
+            <label class="guest-filter-chip flex items-center"><input type="checkbox" value="Diversão"><span class="category-filter-name">Diversão</span><span class="category-filter-count">0</span></label>
+            <label class="guest-filter-chip flex items-center"><input type="checkbox" value="Eletrodomésticos"><span class="category-filter-name">Eletrodomésticos</span><span class="category-filter-count">0</span></label>
+            <label class="guest-filter-chip flex items-center"><input type="checkbox" value="Eletrônicos"><span class="category-filter-name">Eletrônicos</span><span class="category-filter-count">0</span></label>
+            <label class="guest-filter-chip flex items-center"><input type="checkbox" value="Lua de mel e experiências"><span class="category-filter-name">Lua de mel e experiências</span><span class="category-filter-count">0</span></label>
+            <label class="guest-filter-chip flex items-center"><input type="checkbox" value="Móveis"><span class="category-filter-name">Móveis</span><span class="category-filter-count">0</span></label>
+            <label class="guest-filter-chip flex items-center"><input type="checkbox" value="Outros"><span class="category-filter-name">Outros</span><span class="category-filter-count">0</span></label>
           </div>
         </aside>
 
@@ -535,15 +963,16 @@
           </section>
 
           <!-- Gift List Section -->
-          <section class="bg-white rounded-lg shadow-md p-6">
+          <section class="bg-white rounded-lg shadow-md p-6 guest-gift-list-section">
             <h3 class="text-xl font-semibold mb-4">Lista de Presentes</h3>
+            <p class="guest-section-subtitle">Escolha um presente para celebrar esse momento com a gente.</p>
             <div id="adminGiftFilters" class="hidden flex flex-wrap gap-2 mb-4" role="group" aria-label="Filtrar presentes por status">
               <button type="button" class="admin-gift-filter is-active" data-status-filter="all" aria-pressed="true">Todos</button>
               <button type="button" class="admin-gift-filter" data-status-filter="available" aria-pressed="false">Disponíveis</button>
               <button type="button" class="admin-gift-filter" data-status-filter="reserved" aria-pressed="false">Reservados</button>
               <button type="button" class="admin-gift-filter" data-status-filter="paid" aria-pressed="false">Pagos</button>
             </div>
-            <div id="giftList" class="space-y-6"></div>
+            <div id="giftList" class="space-y-6" aria-live="polite"></div>
           </section>
         </div>
       </div>
@@ -1639,8 +2068,13 @@
       categoryFilter.querySelectorAll('input[type="checkbox"]:not([value="all"])').forEach(cb => {
         const count = gifts.filter(gift => gift.category === cb.value).length;
         const label = cb.closest('label');
-        if (label) label.lastChild.textContent = ` ${cb.value} (${count})`;
+        const countBadge = label && label.querySelector('.category-filter-count');
+        if (countBadge) countBadge.textContent = String(count);
       });
+      const allCategoryCount = categoryFilter.querySelector('input[value="all"]')
+        .closest('label')
+        .querySelector('.category-filter-count');
+      if (allCategoryCount) allCategoryCount.textContent = String(gifts.length);
       const activeCategories = Array.from(categoryFilter.querySelectorAll('input[type="checkbox"]:checked')).map(cb => cb.value);
       const categoryFilteredGifts = activeCategories.includes('all') || activeCategories.length === 0
         ? gifts
@@ -1656,34 +2090,51 @@
       updateAdminGiftFilterButtons();
 
       if (!isAdmin) {
+        if (!filteredGifts.length) {
+          giftList.innerHTML = '<div class="guest-empty-state"><p class="mb-2 font-semibold">Não há presentes nesta categoria no momento.</p><p class="text-sm">Escolha outra categoria para continuar explorando.</p></div>';
+          return;
+        }
+
         const categories = [...new Set(filteredGifts.map(g => g.category).filter(c => c))];
         categories.forEach(category => {
           const categoryGifts = filteredGifts.filter(g => g.category === category);
-          if (categoryGifts.length > 0) {
-            const categoryDiv = document.createElement('div');
-            categoryDiv.className = 'mb-6';
-            categoryDiv.innerHTML = `<h4 class="text-lg font-semibold mb-2">${escapeHtml(category)}</h4>`;
-            const grid = document.createElement('div');
-            grid.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4';
-            categoryGifts.forEach(gift => {
-              const div = document.createElement('div');
-              div.className = 'grid-item bg-white rounded-lg shadow-md p-4 text-center relative';
-              div.innerHTML = `
-                ${gift.image ? `<img src="${escapeHtml(gift.image)}" class="w-full h-32 object-cover rounded-md mb-2" alt="${escapeHtml(gift.name)}">` : ''}
-                <div class="font-medium mb-1">${escapeHtml(gift.name)}</div>
-                <div class="text-lg font-semibold mb-2">R$${gift.price.toFixed(2)}</div>
-                ${gift.reserved ? `<p class="text-gray-600">Reservado por: ${escapeHtml(gift.reservedBy.split(' ')[0])}</p><p class="${gift.paymentConfirmed ? 'text-green-600' : 'text-amber-700'}">${gift.paymentConfirmed ? 'Pagamento confirmado' : gift.paymentReported ? 'Pagamento informado; aguardando verificação' : 'Aguardando pagamento'}</p>` : ''}
-                <div class="flex justify-center gap-2 mt-2">
-                  <button class="presentBtn fuchsia-bg text-white py-1 px-2 rounded-md fuchsia-hover transition ${gift.reserved ? 'opacity-50 cursor-not-allowed' : ''}" ${gift.reserved ? 'disabled' : ''} data-id="${gift.id}">
-                    ${gift.reserved ? 'Presente Reservado' : 'Presentear'}
-                  </button>
-                </div>
-              `;
-              grid.appendChild(div);
-            });
-            categoryDiv.appendChild(grid);
-            giftList.appendChild(categoryDiv);
-          }
+          if (!categoryGifts.length) return;
+          const categoryDiv = document.createElement('div');
+          categoryDiv.className = 'guest-category-section';
+          categoryDiv.innerHTML = `
+            <div class="guest-category-heading">
+              <h4>${escapeHtml(category)}</h4>
+              <span class="guest-category-total">${categoryGifts.length} ${categoryGifts.length === 1 ? 'presente' : 'presentes'}</span>
+            </div>
+          `;
+          const grid = document.createElement('div');
+          grid.className = 'guest-gift-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4';
+          categoryGifts.forEach(gift => {
+            const reservedBy = gift.reservedBy.split(' ')[0];
+            const paymentStatus = gift.paymentConfirmed
+              ? 'Pagamento confirmado'
+              : gift.paymentReported
+                ? 'Pagamento informado; aguardando verificação'
+                : 'Aguardando pagamento';
+            const div = document.createElement('div');
+            div.className = 'grid-item guest-gift-card';
+            div.innerHTML = `
+              ${gift.image
+                ? `<img src="${escapeHtml(gift.image)}" class="guest-gift-image" alt="${escapeHtml(gift.name)}">`
+                : `<div class="guest-gift-placeholder" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 9h17v11.5h-17zM2.5 5.5h19v3.5h-19zM12 5.5V20.5M12 5.5H8.5a2.5 2.5 0 1 1 2.5-2.5v2.5Zm0 0h3.5a2.5 2.5 0 1 0-2.5-2.5v2.5Z"/></svg></div>`}
+              <div class="guest-gift-copy">
+                <h5 class="guest-gift-title">${escapeHtml(gift.name)}</h5>
+                <p class="guest-gift-price">R$ ${gift.price.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
+                ${gift.reserved ? `<p class="guest-gift-status ${gift.paymentConfirmed ? 'is-confirmed' : ''}">Reservado por <strong>${escapeHtml(reservedBy)}</strong><br>${paymentStatus}</p>` : ''}
+                <button class="presentBtn guest-present-button" ${gift.reserved ? 'disabled' : ''} data-id="${gift.id}">
+                  ${gift.reserved ? 'Presente reservado' : 'Presentear <span aria-hidden="true">→</span>'}
+                </button>
+              </div>
+            `;
+            grid.appendChild(div);
+          });
+          categoryDiv.appendChild(grid);
+          giftList.appendChild(categoryDiv);
         });
       } else {
         filteredGifts.forEach(gift => {
@@ -1906,6 +2357,8 @@
             categoryFilter.querySelectorAll('input[type="checkbox"]:not([value="all"])').forEach(other => other.checked = false);
           } else if (cb.checked) {
             categoryFilter.querySelector('input[value="all"]').checked = false;
+          } else if (!categoryFilter.querySelector('input[type="checkbox"]:checked')) {
+            categoryFilter.querySelector('input[value="all"]').checked = true;
           }
           renderGiftList();
         });
