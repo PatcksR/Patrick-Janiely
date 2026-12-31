@@ -973,7 +973,16 @@
           auto_select: false,
           callback: async response => {
             try {
-              const session = await callServer('createAdminSession', response.credential);
+              let session;
+              try {
+                session = await callServer('createAdminSession', response.credential);
+              } catch (error) {
+                if (error.message !== 'Operação não permitida.') throw error;
+                await callServer('verifyAdmin', response.credential);
+                enterAdminMode(response.credential);
+                showAlert('Sua conta foi validada, mas o Apps Script publicado ainda não oferece sessão persistente. O acesso termina ao recarregar a página. Publique a nova versão de Code.gs para ativar essa função.');
+                return;
+              }
               if (!session || typeof session.token !== 'string' || !session.token) {
                 throw new Error('O servidor não retornou uma sessão administrativa válida.');
               }
