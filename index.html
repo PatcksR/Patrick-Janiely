@@ -316,20 +316,44 @@
       color: #6f174e;
       font-size: 1.4rem;
     }
+    .payment-options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem;
+    }
     .payment-option {
       display: flex;
-      min-height: 3rem;
+      aspect-ratio: 1;
+      min-width: 0;
       align-items: center;
       justify-content: center;
+      flex-direction: column;
+      gap: 0.6rem;
       border-radius: 0.8rem;
-      padding: 0.75rem 1rem;
+      padding: 0.8rem;
       font-weight: 700;
       text-align: center;
+      transition: transform 180ms ease, box-shadow 180ms ease;
     }
-    .payment-option-pix { background: #087c59; color: white; }
-    .payment-option-card { background: #d34b91; color: white; }
+    .payment-option:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(55, 25, 45, 0.18); }
+    .payment-option-pix { background: linear-gradient(145deg, #07936b, #006b4b); color: white; }
+    .payment-option-card { background: linear-gradient(145deg, #e45b9f, #bd287b); color: white; }
+    .payment-option-icon { width: 2rem; height: 2rem; }
+    .payment-option-copy { display: flex; flex-direction: column; gap: 0.15rem; }
+    .payment-option-title { font-size: 1.05rem; line-height: 1.25; }
+    .payment-option-description { color: rgba(255,255,255,0.82); font-size: 0.72rem; font-weight: 500; line-height: 1.35; }
     .payment-option-disabled { cursor: not-allowed; opacity: 0.5; }
+    .payment-option-disabled:hover { transform: none; box-shadow: none; }
     #paymentPixQr { max-height: 15rem; object-fit: contain; }
+    @media (max-width: 360px) {
+      .payment-options-grid { gap: 0.5rem; }
+      .payment-option { padding: 0.55rem; }
+      .payment-option-description { font-size: 0.65rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .payment-option { transition: none; }
+      .payment-option:hover { transform: none; }
+    }
   </style>
 </head>
 <body class="font-sans">
@@ -511,22 +535,35 @@
     <!-- Modal for Presentear -->
     <div id="presentModal" class="modal">
       <div class="modal-content">
-        <h3 class="text-lg font-semibold mb-4">Reservar presente</h3>
-        <p class="text-sm text-gray-600 mb-3">O presente ficará reservado enquanto o pagamento aguarda conferência.</p>
-        <input id="payerName" type="text" placeholder="Seu nome para a reserva" class="w-full p-2 mb-4 border rounded-md focus:outline-none focus:ring-2 fuchsia-focus">
-        <button id="confirmPresentBtn" class="fuchsia-bg text-white py-2 px-4 rounded-md fuchsia-hover transition">Reservar presente</button>
-        <button id="cancelPresentBtn" class="mt-2 bg-gray-300 text-gray-700 py-2 px-4 rounded-md hover:bg-gray-400 transition">Cancelar</button>
+        <h3 class="text-lg font-semibold mb-2">Vamos preparar seu presente</h3>
+        <p id="presentGiftSummary" class="font-semibold text-fuchsia-800 mb-3"></p>
+        <label for="payerName" class="block text-sm text-gray-600 mb-2">Insira seu nome para continuar:</label>
+        <input id="payerName" type="text" maxlength="100" autocomplete="name" placeholder="Seu nome" class="w-full p-2 mb-4 border rounded-md focus:outline-none focus:ring-2 fuchsia-focus">
+        <p class="text-xs text-gray-500 mb-3">Ao prosseguir, o presente ficará reservado enquanto o pagamento aguarda conferência.</p>
+        <button id="confirmPresentBtn" type="button" class="hidden w-full fuchsia-bg text-white py-3 px-4 rounded-xl fuchsia-hover transition" disabled>Prosseguir para pagamento</button>
+        <button id="cancelPresentBtn" type="button" class="mt-2 w-full bg-gray-300 text-gray-700 py-2 px-4 rounded-md hover:bg-gray-400 transition">Cancelar</button>
       </div>
     </div>
 
     <div id="paymentOptionsModal" class="modal">
       <div class="modal-content payment-options-content relative">
         <button id="closePaymentOptionsBtn" type="button" class="payment-options-close" aria-label="Fechar opções de pagamento">×</button>
-        <h3 class="text-xl font-semibold mb-2 text-center">Presente reservado</h3>
+        <h3 class="text-xl font-semibold mb-2 text-center">Opções de pagamento</h3>
         <p id="reservationMessageDisplay" class="text-gray-700 text-center mb-5 whitespace-pre-line"></p>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <button id="payPixBtn" type="button" class="payment-option payment-option-pix">Pagar via Pix</button>
-          <a id="payCardBtn" class="payment-option payment-option-card" target="_blank" rel="noopener noreferrer" aria-disabled="true">Pagar com cartão</a>
+        <div class="payment-options-grid">
+          <button id="payPixBtn" type="button" class="payment-option payment-option-pix" aria-label="Pagar via Pix">
+            <svg class="payment-option-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M7.1 3.8 12 8.7l4.9-4.9a3 3 0 0 0-4.2 0L12 4.5l-.7-.7a3 3 0 0 0-4.2 0ZM3.8 7.1a3 3 0 0 0 0 4.2l.7.7-.7.7a3 3 0 0 0 0 4.2L8.7 12l-4.9-4.9Zm16.4 0L15.3 12l4.9 4.9a3 3 0 0 0 0-4.2l-.7-.7.7-.7a3 3 0 0 0 0-4.2ZM7.1 20.2a3 3 0 0 0 4.2 0l.7-.7.7.7a3 3 0 0 0 4.2 0L12 15.3l-4.9 4.9Z" fill="currentColor"/>
+            </svg>
+            <span class="payment-option-copy"><span class="payment-option-title">Pix</span><span class="payment-option-description">QR Code ou chave</span></span>
+          </button>
+          <a id="payCardBtn" class="payment-option payment-option-card" target="_blank" rel="noopener noreferrer" aria-disabled="true">
+            <svg class="payment-option-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="2.5" y="4.5" width="19" height="15" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+              <path d="M3.5 9h17M6 15h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+            <span class="payment-option-copy"><span class="payment-option-title">Cartão</span><span class="payment-option-description">Checkout Mercado Pago</span></span>
+          </a>
         </div>
         <p id="cardPaymentStatus" class="text-sm text-center text-gray-500 mt-2"></p>
         <section id="pixPaymentDetails" class="hidden mt-5 border-t border-gray-200 pt-4 text-center">
@@ -653,6 +690,7 @@
     let googleLoginInitialized = false;
     let isAdmin = false;
     let currentGiftId = null;
+    let isSubmittingReservation = false;
 
     // DOM Elements
     const authScreen = document.getElementById('authScreen');
@@ -711,6 +749,7 @@
     const giftList = document.getElementById('giftList');
     const categoryFilter = document.getElementById('categoryFilter');
     const presentModal = document.getElementById('presentModal');
+    const presentGiftSummary = document.getElementById('presentGiftSummary');
     const payerNameInput = document.getElementById('payerName');
     const confirmPresentBtn = document.getElementById('confirmPresentBtn');
     const cancelPresentBtn = document.getElementById('cancelPresentBtn');
@@ -808,6 +847,12 @@
       }
 
       paymentOptionsModal.style.display = 'block';
+    }
+
+    function updateProceedButton() {
+      const hasName = payerNameInput.value.trim().length > 0;
+      confirmPresentBtn.classList.toggle('hidden', !hasName);
+      confirmPresentBtn.disabled = !hasName || isSubmittingReservation;
     }
 
     function showConfirm(message, callback) {
@@ -1572,7 +1617,17 @@
 
         if (presentBtn && !presentBtn.disabled) {
           currentGiftId = presentBtn.dataset.id;
+          const selectedGift = gifts.find(gift => gift.id === currentGiftId);
+          if (!selectedGift) {
+            currentGiftId = null;
+            showAlert('Não foi possível localizar esse presente. Atualize a página e tente novamente.');
+            return;
+          }
+          presentGiftSummary.textContent = `${selectedGift.name} · R$ ${selectedGift.price.toFixed(2)}`;
+          payerNameInput.value = '';
+          updateProceedButton();
           presentModal.style.display = 'block';
+          payerNameInput.focus();
         }
 
         if (editPhotoBtn) {
@@ -1607,32 +1662,49 @@
 
       confirmPresentBtn.addEventListener('click', () => {
         const payerName = payerNameInput.value.trim();
-        if (payerName && currentGiftId) {
-          const reservedGiftId = currentGiftId;
-          callServer('reserveGift', reservedGiftId, payerName)
-            .then(result => {
-              gifts = gifts.map(gift => gift.id === reservedGiftId
-                ? { ...gift, reserved: true, reservedBy: payerName, paymentConfirmed: false }
-                : gift);
-              presentModal.style.display = 'none';
-              payerNameInput.value = '';
-              currentGiftId = null;
-              renderGiftList();
-              openPaymentOptions(result.paymentLink);
-            })
-            .catch(error => {
-              showAlert(error.message);
-              refreshPublicData();
-            });
-        } else {
+        if (!payerName || !currentGiftId) {
           showAlert('Por favor, insira seu nome.');
+          updateProceedButton();
+          return;
         }
+        if (isSubmittingReservation) return;
+
+        const reservedGiftId = currentGiftId;
+        isSubmittingReservation = true;
+        confirmPresentBtn.textContent = 'Preparando pagamento...';
+        cancelPresentBtn.disabled = true;
+        updateProceedButton();
+        callServer('reserveGift', reservedGiftId, payerName)
+          .then(result => {
+            gifts = gifts.map(gift => gift.id === reservedGiftId
+              ? { ...gift, reserved: true, reservedBy: payerName, paymentConfirmed: false }
+              : gift);
+            presentModal.style.display = 'none';
+            payerNameInput.value = '';
+            currentGiftId = null;
+            renderGiftList();
+            openPaymentOptions(result.paymentLink);
+          })
+          .catch(error => {
+            showAlert(error.message);
+            refreshPublicData();
+          })
+          .finally(() => {
+            isSubmittingReservation = false;
+            confirmPresentBtn.textContent = 'Prosseguir para pagamento';
+            cancelPresentBtn.disabled = false;
+            updateProceedButton();
+          });
       });
 
+      payerNameInput.addEventListener('input', updateProceedButton);
+
       cancelPresentBtn.addEventListener('click', () => {
+        if (isSubmittingReservation) return;
         presentModal.style.display = 'none';
         payerNameInput.value = '';
         currentGiftId = null;
+        updateProceedButton();
       });
 
       categoryFilter.querySelectorAll('input[type="checkbox"]').forEach(cb => {
