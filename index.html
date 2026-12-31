@@ -416,13 +416,7 @@
         </div>
         <div id="adminLogin" class="welcome-admin-login hidden mt-4 p-5 rounded-2xl shadow-lg w-full max-w-md mx-auto">
           <p class="text-gray-700 mb-4">Entre com a conta Google autorizada para administrar a lista.</p>
-          <label for="rememberAdminCheckbox" class="mb-2 flex items-center justify-center gap-2 text-sm text-gray-700">
-            <input id="rememberAdminCheckbox" type="checkbox" class="h-4 w-4 accent-pink-600">
-            <span>Tentar entrar automaticamente neste dispositivo</span>
-          </label>
-          <p class="mb-4 text-xs text-gray-500">O Google ainda valida sua conta; não salvamos sua senha nem seu token neste navegador.</p>
-          <button id="autoLoginBtn" type="button" class="w-full mb-3 fuchsia-bg text-white py-2 px-4 rounded-lg fuchsia-hover transition">Entrar com a conta Google conectada</button>
-          <p class="text-xs text-gray-500 mb-3">Se o Google permitir, você entra sem escolher a conta novamente. Caso contrário, use o botão Google abaixo.</p>
+          <p class="text-xs text-gray-500 mb-4">Depois do primeiro login, este navegador continuará conectado até você sair do painel. Use somente em dispositivo pessoal.</p>
           <div id="googleSignInButton" class="flex justify-center"></div>
           <p id="googleLoginStatus" class="text-red-600 mt-2 hidden"></p>
           <button id="backToAuthBtn" class="w-full mt-4 bg-gray-200 text-gray-700 py-2 px-4 rounded-lg hover:bg-gray-300 transition">Voltar</button>
@@ -441,6 +435,7 @@
     <main class="flex-grow container mx-auto p-4">
       <div class="mb-6">
         <button id="backToAuthFromMainBtn" class="fuchsia-bg text-white py-2 px-4 rounded-md fuchsia-hover transition">Voltar</button>
+        <button id="adminGuestViewBtn" type="button" class="hidden ml-2 admin-secondary-button py-2 px-4 rounded-md transition">Ver como convidado</button>
       </div>
 
       <div id="adminSummary" class="hidden grid grid-cols-1 sm:grid-cols-4 gap-4 mb-6">
@@ -715,11 +710,12 @@
     const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
     const MAX_WELCOME_IMAGES = 10;
     const WELCOME_CAROUSEL_INTERVAL_MS = 6500;
-    const ADMIN_REMEMBER_KEY = 'patrick-janiely-admin-auto-login';
+    const ADMIN_SESSION_KEY = 'patrick-janiely-admin-session';
     const DEFAULT_RESERVATION_MESSAGE = 'Obrigado por reservar um presente! Escolha uma forma de pagamento abaixo. A reserva será confirmada após a conferência do pagamento.';
     let reservationMessage = DEFAULT_RESERVATION_MESSAGE;
     let currentPaymentLink = '';
     let adminToken = '';
+    let adminSessionRestoreAllowed = true;
     let authClientId = '';
     let googleLoginInitialized = false;
     let isAdmin = false;
@@ -741,8 +737,7 @@
     const adminBtn = document.getElementById('adminBtn');
     const guestBtn = document.getElementById('guestBtn');
     const adminLogin = document.getElementById('adminLogin');
-    const rememberAdminCheckbox = document.getElementById('rememberAdminCheckbox');
-    const autoLoginBtn = document.getElementById('autoLoginBtn');
+    const adminGuestViewBtn = document.getElementById('adminGuestViewBtn');
     const googleSignInButton = document.getElementById('googleSignInButton');
     const googleLoginStatus = document.getElementById('googleLoginStatus');
     const backToAuthBtn = document.getElementById('backToAuthBtn');
@@ -825,6 +820,7 @@
       adminPanelBadge.classList.toggle('hidden', !enabled);
       adminSummary.classList.toggle('hidden', !enabled);
       adminGiftFilters.classList.toggle('hidden', !enabled);
+      adminGuestViewBtn.classList.toggle('hidden', !enabled);
       if (!enabled) {
         adminGiftStatusFilter = 'all';
         updateAdminGiftFilterButtons();
@@ -832,33 +828,46 @@
       backToAuthFromMainBtn.textContent = enabled ? 'Sair do painel' : 'Voltar';
     }
 
-    function getRememberAdminPreference() {
+    function saveAdminSession(token) {
       try {
-        return window.localStorage.getItem(ADMIN_REMEMBER_KEY) === 'true';
-      } catch (error) {
-        console.error('Não foi possível ler a preferência de login neste navegador.', error);
-        return false;
-      }
-    }
-
-    function saveRememberAdminPreference(remember) {
-      try {
-        if (remember) window.localStorage.setItem(ADMIN_REMEMBER_KEY, 'true');
-        else window.localStorage.removeItem(ADMIN_REMEMBER_KEY);
+        window.localStorage.setItem(ADMIN_SESSION_KEY, token);
         return true;
       } catch (error) {
-        console.error('Não foi possível salvar a preferência de login neste navegador.', error);
+        console.error('Não foi possível salvar a sessão administrativa neste navegador.', error);
         return false;
       }
     }
 
-    function disableRememberedAdminLogin() {
-      const preferenceCleared = saveRememberAdminPreference(false);
-      if (window.google && window.google.accounts && window.google.accounts.id) {
-        window.google.accounts.id.disableAutoSelect();
+    function enterAdminMode(token) {
+      adminToken = token;
+      setAdminMode(true);
+      authScreen.classList.add('hidden');
+      mainScreen.classList.remove('hidden');
+      setPixBtn.classList.remove('hidden');
+      countdownAdminSection.classList.remove('hidden');
+      welcomeImageAdminSection.classList.remove('hidden');
+      reservationMessageAdminSection.classList.remove('hidden');
+      qrUploadSection.classList.remove('hidden');
+      addGiftSection.classList.remove('hidden');
+      renderGiftList();
+    }
+
+    async function revokeCurrentAdminSession() {
+      try {
+        await callServer('revokeAdminSession', adminToken);
+      } catch (error) {
+        showAlert('Não foi possível encerrar a sessão no servidor. Verifique a conexão e tente sair novamente. ' + error.message);
+        return false;
       }
-      rememberAdminCheckbox.checked = false;
-      return preferenceCleared;
+
+      try {
+        window.localStorage.removeItem(ADMIN_SESSION_KEY);
+      } catch (error) {
+        console.error('Não foi possível remover a sessão salva neste navegador.', error);
+        showAlert('A sessão foi encerrada no servidor, mas o navegador não permitiu remover o token local.');
+      }
+      adminToken = '';
+      return true;
     }
 
     // Custom Alert, Confirm, and Prompt Functions
@@ -945,7 +954,7 @@
 
     closeAlert.onclick = () => customAlert.style.display = 'none';
 
-    function renderGoogleSignIn(autoSelect) {
+    function renderGoogleSignIn() {
       googleLoginStatus.classList.add('hidden');
       googleSignInButton.innerHTML = '';
       if (!authClientId) {
@@ -961,28 +970,26 @@
       if (!googleLoginInitialized) {
         google.accounts.id.initialize({
           client_id: authClientId,
-          auto_select: autoSelect,
+          auto_select: false,
           callback: async response => {
             try {
-              await callServer('verifyAdmin', response.credential);
-              const preferenceSaved = saveRememberAdminPreference(rememberAdminCheckbox.checked);
-              if (!rememberAdminCheckbox.checked && window.google && window.google.accounts && window.google.accounts.id) {
-                window.google.accounts.id.disableAutoSelect();
+              const session = await callServer('createAdminSession', response.credential);
+              if (!session || typeof session.token !== 'string' || !session.token) {
+                throw new Error('O servidor não retornou uma sessão administrativa válida.');
               }
-              adminToken = response.credential;
-              setAdminMode(true);
-              authScreen.classList.add('hidden');
-              mainScreen.classList.remove('hidden');
-              setPixBtn.classList.remove('hidden');
-              countdownAdminSection.classList.remove('hidden');
-              welcomeImageAdminSection.classList.remove('hidden');
-              reservationMessageAdminSection.classList.remove('hidden');
-              qrUploadSection.classList.remove('hidden');
-              addGiftSection.classList.remove('hidden');
-              renderGiftList();
-              if (!preferenceSaved) {
-                showAlert('O login funcionou, mas não foi possível salvar a preferência neste navegador.');
+              let sessionToken = session.token;
+              let sessionWarning = '';
+              if (!saveAdminSession(sessionToken)) {
+                try {
+                  await callServer('revokeAdminSession', sessionToken);
+                } catch (error) {
+                  console.error('Não foi possível revogar a sessão que não pôde ser salva.', error);
+                }
+                sessionToken = response.credential;
+                sessionWarning = 'Você entrou, mas o navegador não permitiu salvar a sessão. O acesso pode terminar ao recarregar a página.';
               }
+              enterAdminMode(sessionToken);
+              if (sessionWarning) showAlert(sessionWarning);
             } catch (error) {
               googleLoginStatus.textContent = error.message;
               googleLoginStatus.classList.remove('hidden');
@@ -999,12 +1006,11 @@
       });
     }
 
-    function waitForGoogleIdentity(attempt, autoSelect, showPrompt) {
+    function waitForGoogleIdentity(attempt) {
       if (window.google && window.google.accounts) {
-        renderGoogleSignIn(autoSelect);
-        if (showPrompt && googleLoginInitialized) window.google.accounts.id.prompt();
+        renderGoogleSignIn();
       } else if (attempt < 20) {
-        setTimeout(() => waitForGoogleIdentity(attempt + 1, autoSelect, showPrompt), 250);
+        setTimeout(() => waitForGoogleIdentity(attempt + 1), 250);
       } else {
         googleLoginStatus.textContent = 'Não foi possível carregar o login Google. Verifique a conexão e recarregue a página.';
         googleLoginStatus.classList.remove('hidden');
@@ -1042,18 +1048,70 @@
       }
     }
 
-    function attemptRememberedAdminLogin() {
-      if (!getRememberAdminPreference()) return;
-      rememberAdminCheckbox.checked = true;
-      adminLogin.classList.remove('hidden');
-      if (!authClientId) {
-        googleLoginStatus.textContent = 'Não foi possível carregar a autenticação do servidor. Tente novamente depois de restabelecer a conexão.';
-        googleLoginStatus.classList.remove('hidden');
+    async function restoreAdminSession() {
+      if (!adminSessionRestoreAllowed) return;
+      let sessionToken = '';
+      try {
+        sessionToken = window.localStorage.getItem(ADMIN_SESSION_KEY) || '';
+      } catch (error) {
+        console.error('Não foi possível ler a sessão administrativa deste navegador.', error);
         return;
       }
-      googleLoginStatus.textContent = 'Tentando reconectar. Se necessário, entre pelo botão do Google.';
-      googleLoginStatus.classList.remove('hidden');
-      waitForGoogleIdentity(0, true, true);
+      if (!sessionToken) return;
+
+      try {
+        const valid = await callServer('verifyAdminSession', sessionToken);
+        if (!adminSessionRestoreAllowed) return;
+        if (!valid) {
+          try {
+            window.localStorage.removeItem(ADMIN_SESSION_KEY);
+          } catch (error) {
+            console.error('Não foi possível remover uma sessão administrativa inválida.', error);
+          }
+          return;
+        }
+        enterAdminMode(sessionToken);
+      } catch (error) {
+        showAlert('Não foi possível restaurar a sessão do painel. Verifique a conexão e tente novamente. ' + error.message);
+      }
+    }
+
+    async function enterGuestMode() {
+      adminSessionRestoreAllowed = false;
+      let storedSessionToken = '';
+      try {
+        storedSessionToken = window.localStorage.getItem(ADMIN_SESSION_KEY) || '';
+      } catch (error) {
+        showAlert('Não foi possível verificar a sessão salva neste navegador. ' + error.message);
+        adminSessionRestoreAllowed = true;
+        return;
+      }
+      if (storedSessionToken) {
+        try {
+          await callServer('revokeAdminSession', storedSessionToken);
+        } catch (error) {
+          showAlert('Não foi possível encerrar a sessão administrativa. Verifique a conexão e tente novamente. ' + error.message);
+          adminSessionRestoreAllowed = true;
+          return;
+        }
+        try {
+          window.localStorage.removeItem(ADMIN_SESSION_KEY);
+        } catch (error) {
+          console.error('A sessão foi revogada, mas o token salvo não pôde ser removido.', error);
+          showAlert('A sessão foi encerrada no servidor, mas o navegador não permitiu remover o token salvo.');
+        }
+      }
+      setAdminMode(false);
+      authScreen.classList.add('hidden');
+      mainScreen.classList.remove('hidden');
+      setPixBtn.classList.add('hidden');
+      countdownAdminSection.classList.add('hidden');
+      welcomeImageAdminSection.classList.add('hidden');
+      reservationMessageAdminSection.classList.add('hidden');
+      qrUploadSection.classList.add('hidden');
+      addGiftSection.classList.add('hidden');
+      await refreshPublicData();
+      renderGiftList();
     }
 
     function isSafeDriveImageUrl(value) {
@@ -1263,7 +1321,6 @@
     // Event Listeners
     adminBtn.addEventListener('click', async () => {
       adminLogin.classList.remove('hidden');
-      rememberAdminCheckbox.checked = getRememberAdminPreference();
       googleLoginStatus.textContent = 'Carregando login Google...';
       googleLoginStatus.classList.remove('hidden');
       try {
@@ -1275,33 +1332,19 @@
         countdownTargetInput.value = countdownTarget ? toLocalDateTimeInput(countdownTarget) : '';
         loadWelcomeImages(data);
         renderCountdown();
-        waitForGoogleIdentity(0, true, false);
+        waitForGoogleIdentity(0);
       } catch (error) {
         googleLoginStatus.textContent = error.message;
       }
     });
-    autoLoginBtn.addEventListener('click', () => {
-      if (!authClientId) {
-        googleLoginStatus.textContent = 'Não foi possível conectar ao servidor para carregar a autenticação. Tente novamente em instantes.';
-        googleLoginStatus.classList.remove('hidden');
-        return;
-      }
-      googleLoginStatus.textContent = 'Tentando entrar com a conta Google conectada...';
-      googleLoginStatus.classList.remove('hidden');
-      waitForGoogleIdentity(0, true, true);
-    });
-    guestBtn.addEventListener('click', async () => {
-      setAdminMode(false);
-      authScreen.classList.add('hidden');
-      mainScreen.classList.remove('hidden');
-      setPixBtn.classList.add('hidden');
-      countdownAdminSection.classList.add('hidden');
-      welcomeImageAdminSection.classList.add('hidden');
-      reservationMessageAdminSection.classList.add('hidden');
-      qrUploadSection.classList.add('hidden');
-      addGiftSection.classList.add('hidden');
-      await refreshPublicData();
-      renderGiftList();
+    guestBtn.addEventListener('click', enterGuestMode);
+
+    adminGuestViewBtn.addEventListener('click', () => {
+      showConfirm('Sair do painel administrativo e abrir a lista como convidado?', async confirmed => {
+        if (!confirmed || !await revokeCurrentAdminSession()) return;
+        adminLogin.classList.add('hidden');
+        await enterGuestMode();
+      });
     });
 
     backToAuthBtn.addEventListener('click', () => {
@@ -1311,19 +1354,13 @@
 
     backToAuthFromMainBtn.addEventListener('click', () => {
       if (isAdmin) {
-        showConfirm('Tem certeza que deseja sair?', (confirmed) => {
-          if (confirmed) {
-            const preferenceCleared = disableRememberedAdminLogin();
-            mainScreen.classList.add('hidden');
-            authScreen.classList.remove('hidden');
-            adminLogin.classList.add('hidden');
-            reservationMessageAdminSection.classList.add('hidden');
-            adminToken = '';
-            setAdminMode(false);
-            if (!preferenceCleared) {
-              showAlert('Você saiu, mas o navegador não permitiu limpar a preferência de login. Verifique as permissões de armazenamento antes de encerrar a página.');
-            }
-          }
+        showConfirm('Tem certeza que deseja sair do painel neste dispositivo?', async confirmed => {
+          if (!confirmed || !await revokeCurrentAdminSession()) return;
+          mainScreen.classList.add('hidden');
+          authScreen.classList.remove('hidden');
+          adminLogin.classList.add('hidden');
+          reservationMessageAdminSection.classList.add('hidden');
+          setAdminMode(false);
         });
       } else {
         mainScreen.classList.add('hidden');
@@ -1876,7 +1913,7 @@
 
     // Initial render
     setupEventListeners();
-    refreshPublicData().then(attemptRememberedAdminLogin);
+    refreshPublicData().then(restoreAdminSession);
   </script>
 </body>
 </html>
